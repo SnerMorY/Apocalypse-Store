@@ -1,0 +1,10 @@
+{
+	"name": "HudStatusText",
+	"plugin-id": "Text",
+	"sid": 795199859977533,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

@@ -1,0 +1,188 @@
+export const Config = {
+	// Стартовое состояние и скорость времени
+	InitialState: "MENU" as const,
+	TimeScale: {
+		Default: 1.0,
+		Draft: 0.25,
+	},
+
+	// Лэйауты
+	Layouts: {
+		Menu: "Menu",
+		Game: "Game",
+	},
+
+	// Слои
+	Layers: {
+		MenuMain: "MenuMain",
+		Main: "Main",
+		UiHud: "UI_Hud",
+		UiDraft: "UI_Draft",
+		UiPause: "UI_Pause",
+		UiEnd: "UI_End",
+	},
+
+	// Теги и семейство препятствий
+	ObstacleFamilyName: "Obstacle",
+	CollisionTags: {
+		Player: "PlayerObstacle",
+		Zombie: "ZombieObstacle",
+		Boss: "BossObstacle",
+		Bullet: "BulletObstacle",
+	},
+
+	// Управление
+	Controls: {
+		Up: "KeyW",
+		Down: "KeyS",
+		Left: "KeyA",
+		Right: "KeyD",
+		Dash: "ShiftLeft",
+	},
+
+	// Игрок
+	PlayerSpeed: 350,
+	PlayerMaxHP: 5,
+	PlayerInvulnDuration: 0.8,
+
+	// Динамика и мягкие коллизии игрока
+	PlayerMotion: {
+		AccelRate: 18,            // Плавность разгона (больше = резче отклик)
+		DecelRate: 14,            // Плавность остановки / инерция
+		RadiusFactor: 0.44,       // Радиус коллизии относительно размера хитбокса
+		SoftPenetrationLimit: 8,  // До N px — мягкое выталкивание, глубже — резкое
+		SoftPushStiffness: 16,    // Скорость мягкого выталкивания
+		CollisionIterations: 2,   // Проходов разрешения коллизий за кадр
+	},
+
+	// Пресеты тряски камеры (сила в px, длительность в сек)
+	CameraShake: {
+		Shoot: { magnitude: 4, duration: 0.08 },
+		ZombieHit: { magnitude: 6, duration: 0.1 },
+		PlayerHit: { magnitude: 14, duration: 0.25 },
+	},
+
+	// Рывок (Dash)
+	Dash: {
+		Speed: 950,
+		Duration: 0.16,
+		Cooldown: 1.2,
+		Opacity: 0.45,
+	},
+
+	// Камера
+	Camera: {
+		LookAheadFactor: 0.2,
+		MaxOffset: 150,
+		Smoothness: 6,
+	},
+
+	// Оружие
+	Weapons: {
+		Pistol: {
+			fireRate: 3.5,        // выстрелов в секунду
+			damage: 1,
+			bulletSpeed: 1200,
+			bulletLifetime: 1.5,  // сек до автоудаления
+			spreadDeg: 2,         // разброс в градусах
+			pellets: 1,           // кол-во пуль за выстрел
+			knockback: 25,
+		},
+		Shotgun: {
+			fireRate: 1.1,
+			damage: 1,
+			bulletSpeed: 1000,
+			bulletLifetime: 0.7,
+			spreadDeg: 18,
+			pellets: 5,
+			knockback: 45,
+		},
+	},
+
+	ZombieMotion: {
+		RepathInterval: 0.35,
+		NodeReachRadius: 24,
+		TurnRate: 5.5,
+		WobbleStrength: 0.28,
+		SpeedPulseStrength: 0.18,
+		KnockbackDecay: 12,
+		HitFlashDuration: 0.08,
+		ContactPushback: 180,
+		RadiusFactor: 0.44,
+		SoftPenetrationLimit: 8,
+		SoftPushStiffness: 14,
+		CollisionIterations: 2,
+		Debug: false, // Включает логи Pathfinding в консоль (F12)
+	},
+
+	// Виды зомби (добавили spawnerName и босса)
+	Zombies: {
+		Walker: {
+			objectName: "Zombie",
+			spawnerName: "ZombieSpawner",
+			hp: 3,
+			speed: 130,
+			damage: 1,
+			targetType: "player" as const,
+		},
+		Runner: {
+			objectName: "Runner", // позже заменишь на спрайт бегуна
+			spawnerName: "RunnerSpawner",
+			hp: 2,
+			speed: 210,
+			damage: 1,
+			targetType: "player" as const,
+		},
+		Boss: {
+			objectName: "Boss", // позже заменишь на спрайт босса
+			spawnerName: "BossSpawner",
+			hp: 25,
+			speed: 95,
+			damage: 2,
+			targetType: "player" as const,
+		},
+	},
+
+	// Настройка волн и пауз
+	PrepTime: 5,           // Передышка между волнами (сек)
+	
+	// Драфт карточек
+	Draft: {
+		CardsCount: 3,         // Сколько карточек предлагать на выбор
+		SelectionTime: 10,     // Секунд на выбор (в реальном времени)
+		RarityWeights: {
+			common: 60,
+			rare: 25,
+			epic: 12,
+			legendary: 3,
+		},
+	},
+
+	Waves: [
+		{ spawnInterval: 1.4, enemies: { Walker: 2 } },
+		{ spawnInterval: 1.2, enemies: { Walker: 2, Runner: 1 } },
+		{ spawnInterval: 1.0, enemies: { Walker: 3, Runner: 2 } },
+		{ spawnInterval: 0.9, enemies: { Walker: 4, Runner: 2 } },
+		{ spawnInterval: 1.1, enemies: { Walker: 3, Runner: 2, Boss: 1 } },
+	],
+
+	// Поведение таймера забега для каждого состояния игры:
+	// "paused" — стоит на месте
+	// "scaled" — идёт с учётом runtime.timeScale (замедляется в слоу-мо)
+	// "real"   — идёт в реальном времени, игнорируя timeScale
+	RunTimer: {
+		ModeByState: {
+			MENU: "paused",
+			INIT: "paused",
+			WAVE_COMBAT: "scaled",
+			WAVE_DRAFT: "paused",
+			WAVE_PREP: "paused",
+			GAME_OVER: "paused",
+			VICTORY: "paused",
+		},
+	},
+
+
+} as const;
+
+export type GameConfig = typeof Config;

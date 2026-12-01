@@ -1,0 +1,10 @@
+{
+	"name": "HudWaveText",
+	"plugin-id": "Text",
+	"sid": 361760915646739,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

@@ -1,0 +1,10 @@
+{
+	"name": "HudZombiesText",
+	"plugin-id": "Text",
+	"sid": 357611917552224,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}
