@@ -8,190 +8,360 @@
 	"usedAddons": [
 		{
 			"type": "plugin",
-			"id": "AdvancedRandom",
-			"name": "Расширенная случайность",
-			"author": "Scirra",
-			"bundled": false
-		},
-		{
-			"type": "plugin",
-			"id": "Dictionary",
-			"name": "Словарь",
-			"author": "Scirra",
-			"bundled": false
-		},
-		{
-			"type": "plugin",
 			"id": "Keyboard",
-			"name": "Клавиатура",
+			"name": "Keyboard",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Mouse",
-			"name": "Мышь",
+			"name": "Mouse",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Sprite",
-			"name": "Спрайт",
+			"name": "Sprite",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Text",
-			"name": "Текст",
+			"name": "Text",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "TiledBg",
-			"name": "Тайловый фон",
+			"name": "Tiled Background",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "Bullet",
-			"name": "Пуля",
-			"author": "Scirra",
-			"bundled": false
-		},
-		{
-			"type": "behavior",
-			"id": "EightDir",
-			"name": "8 Направлений",
-			"author": "Scirra",
-			"bundled": false
-		},
-		{
-			"type": "behavior",
-			"id": "LOS",
-			"name": "Поле зрения",
-			"author": "Scirra",
-			"bundled": false
-		},
-		{
-			"type": "behavior",
-			"id": "MoveTo",
-			"name": "Движение К",
+			"name": "Bullet",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "Pathfinding",
-			"name": "Поиск пути",
-			"author": "Scirra",
-			"bundled": false
-		},
-		{
-			"type": "behavior",
-			"id": "Timer",
-			"name": "Таймер",
+			"name": "Pathfinding",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "bound",
-			"name": "Ограничить сценой",
+			"name": "Bound to layout",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "destroy",
-			"name": "Уничтожение вне макета",
+			"name": "Destroy outside layout",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "scrollto",
-			"name": "Следить за",
+			"name": "Scroll To",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "solid",
-			"name": "Твёрдый",
+			"name": "Solid",
 			"author": "Scirra",
 			"bundled": false
 		}
 	],
 	"uniqueId": "b2r0k5943tj",
 	"objectTypes": {
-		"items": [
-			"ZombieSpawner",
-			"ZombieHitbox",
-			"WeaponGun",
-			"UpgradeCard",
-			"RandomCardEffect",
-			"PlayerSprite",
-			"PlayerHitbox",
-			"Mouse",
-			"Keyboard",
-			"EffectNames",
-			"CardText",
-			"Camera",
-			"BulletSprite",
-			"FloorTile",
-			"WallTile",
-			"ZombieSprite",
-			"WaveManager",
-			"WaveTimerText",
-			"WaveCountText"
-		],
-		"subfolders": []
+		"items": [],
+		"subfolders": [
+			{
+				"items": [
+					"PlayerHitbox",
+					"PlayerSprite",
+					"Camera"
+				],
+				"subfolders": [
+					{
+						"items": [
+							"Keyboard",
+							"Mouse"
+						],
+						"subfolders": [],
+						"name": "Input"
+					}
+				],
+				"name": "Player"
+			},
+			{
+				"items": [
+					"Bullet",
+					"Pistol"
+				],
+				"subfolders": [],
+				"name": "Weapon"
+			},
+			{
+				"items": [],
+				"subfolders": [
+					{
+						"items": [
+							"HudHpText",
+							"HudStatusText",
+							"HudTimerText",
+							"HudWaveText",
+							"HudZombiesText"
+						],
+						"subfolders": [],
+						"name": "Hud"
+					},
+					{
+						"items": [
+							"GameTitle",
+							"MenuStartText"
+						],
+						"subfolders": [],
+						"name": "Menu"
+					},
+					{
+						"items": [
+							"DraftDimmer",
+							"DraftCardBg",
+							"DraftCardDesc",
+							"DraftCardTitle",
+							"DraftTimerBg",
+							"DraftTimerFill"
+						],
+						"subfolders": [],
+						"name": "Draft"
+					}
+				],
+				"name": "Ui"
+			},
+			{
+				"items": [],
+				"subfolders": [
+					{
+						"items": [
+							"BossSpawner",
+							"RunnerSpawner",
+							"ZombieSpawner"
+						],
+						"subfolders": [],
+						"name": "Spawners"
+					},
+					{
+						"items": [
+							"Runner",
+							"Zombie",
+							"Boss"
+						],
+						"subfolders": [],
+						"name": "Instances"
+					}
+				],
+				"name": "Zombies"
+			},
+			{
+				"items": [],
+				"subfolders": [
+					{
+						"items": [
+							"WallTile"
+						],
+						"subfolders": [],
+						"name": "Walls"
+					},
+					{
+						"items": [
+							"FloorTile"
+						],
+						"subfolders": [],
+						"name": "Floors"
+					}
+				],
+				"name": "Map"
+			}
+		]
 	},
 	"functionsName": "Функции",
 	"autosaveData": null,
-	"containers": [
-		{
-			"members": [
-				"ZombieHitbox",
-				"ZombieSprite"
-			]
-		}
-	],
+	"containers": [],
 	"families": {
-		"items": [],
+		"items": [
+			"Obstacle",
+			"Enemy"
+		],
 		"subfolders": []
 	},
 	"layouts": {
 		"items": [
-			"Макет 1"
+			"Game",
+			"Menu"
 		],
 		"subfolders": []
 	},
 	"eventSheets": {
-		"items": [
-			"ES_DraftCards",
-			"ES_Zombies",
-			"ES_Main",
-			"ES_Config",
-			"ES_Waves"
-		],
+		"items": [],
 		"subfolders": []
 	},
 	"rootFileFolders": {
 		"script": {
-			"items": [],
-			"subfolders": []
+			"items": [
+				{
+					"name": "Main.ts",
+					"type": "application/typescript",
+					"sid": 284664476152462,
+					"script-info": {
+						"purpose": "main"
+					}
+				}
+			],
+			"subfolders": [
+				{
+					"items": [
+						{
+							"name": "GameState.ts",
+							"type": "application/typescript",
+							"sid": 566662242445786,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "Config.ts",
+							"type": "application/typescript",
+							"sid": 826528690033505,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "Collision.ts",
+							"type": "application/typescript",
+							"sid": 378323233957213,
+							"script-info": {
+								"purpose": "none"
+							}
+						}
+					],
+					"subfolders": [],
+					"name": "Core"
+				},
+				{
+					"items": [
+						{
+							"name": "Player.ts",
+							"type": "application/typescript",
+							"sid": 931206593252310,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "Zombies.ts",
+							"type": "application/typescript",
+							"sid": 953889015695367,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "Waves.ts",
+							"type": "application/typescript",
+							"sid": 456239493220647,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "DraftCards.ts",
+							"type": "application/typescript",
+							"sid": 650999483802440,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "Weapon.ts",
+							"type": "application/typescript",
+							"sid": 901400300127486,
+							"script-info": {
+								"purpose": "none"
+							}
+						}
+					],
+					"subfolders": [],
+					"name": "Systems"
+				},
+				{
+					"items": [
+						{
+							"name": "UiManager.ts",
+							"type": "application/typescript",
+							"sid": 170570296695552,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "MenuUi.ts",
+							"type": "application/typescript",
+							"sid": 148942523008502,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "HudUi.ts",
+							"type": "application/typescript",
+							"sid": 713757674102283,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "DraftUi.ts",
+							"type": "application/typescript",
+							"sid": 196345705838970,
+							"script-info": {
+								"purpose": "none"
+							}
+						}
+					],
+					"subfolders": [],
+					"name": "Ui"
+				}
+			]
 		},
 		"sound": {
 			"items": [],
 			"subfolders": []
 		},
 		"music": {
-			"items": [],
+			"items": [
+				{
+					"name": "MainTheme.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 406465877440185,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"video": {
@@ -341,5 +511,5 @@
 	},
 	"viewportWidth": 854,
 	"viewportHeight": 480,
-	"firstLayout": null
+	"firstLayout": "Menu"
 }

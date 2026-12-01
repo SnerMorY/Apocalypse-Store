@@ -1,0 +1,112 @@
+import { Config } from "../Core/Config.ts";
+import { GameState, GameStateId } from "../Core/GameState.ts";
+import { PlayerSystem } from "../Systems/Player.ts";
+import { WaveSystem } from "../Systems/Waves.ts";
+import { DraftSystem } from "../Systems/DraftCards.ts";
+import { MenuUi } from "./MenuUi.ts";
+import { HudUi } from "./HudUi.ts";
+import { DraftUi } from "./DraftUi.ts";
+
+export class UiManager {
+	private runtime: IRuntime;
+	private gameState: GameState;
+	private menuUi: MenuUi;
+	private hudUi: HudUi;
+	private draftUi: DraftUi;
+
+	private draftLayerOpacity: number = 0;
+	private lastRealTimestamp: number = 0;
+
+	constructor(
+		runtime: IRuntime,
+		gameState: GameState,
+		player: PlayerSystem,
+		waves: WaveSystem,
+		draftSystem: DraftSystem
+	) {
+		this.runtime = runtime;
+		this.gameState = gameState;
+		this.draftUi = new DraftUi(runtime, gameState, draftSystem);
+
+		this.menuUi = new MenuUi(runtime, gameState);
+		this.hudUi = new HudUi(runtime, gameState, player, waves);
+
+		this.gameState.subscribe(({ current }) => {
+			this.syncGameLayers(current);
+		});
+	}
+
+	public reset(): void {
+		this.draftLayerOpacity = 0;
+		this.lastRealTimestamp = performance.now();
+		this.hudUi.reset();
+		this.draftUi.reset();
+		this.syncGameLayers(this.gameState.current);
+
+		const draftLayer = this.runtime.layout.getLayer(Config.Layers.UiDraft);
+		if (draftLayer) {
+			draftLayer.opacity = 0;
+			draftLayer.isVisible = false;
+			draftLayer.isInteractive = false;
+		}
+	}
+
+	public update(dt: number): void {
+		const now = performance.now();
+		const realDt =
+			this.lastRealTimestamp > 0
+				? Math.min(0.1, (now - this.lastRealTimestamp) / 1000)
+				: 0;
+		this.lastRealTimestamp = now;
+
+		if (this.runtime.layout.name === Config.Layouts.Menu) {
+			this.menuUi.update(dt);
+			return;
+		}
+
+		if (this.runtime.layout.name === Config.Layouts.Game) {
+			this.hudUi.update(dt, realDt);
+			this.updateDraftDimmer(realDt);
+			this.draftUi.update(realDt);
+		}
+	}
+
+	private updateDraftDimmer(realDt: number): void {
+		const draftLayer = this.runtime.layout.getLayer(Config.Layers.UiDraft);
+		if (!draftLayer) return;
+
+		const isDraft = this.gameState.is("WAVE_DRAFT");
+		const targetOpacity = isDraft ? 1 : 0;
+		const fadeSpeed = 8;
+
+		const factor = 1 - Math.exp(-fadeSpeed * realDt);
+		this.draftLayerOpacity += (targetOpacity - this.draftLayerOpacity) * factor;
+
+		if (Math.abs(targetOpacity - this.draftLayerOpacity) < 0.01) {
+			this.draftLayerOpacity = targetOpacity;
+		}
+
+		draftLayer.opacity = this.draftLayerOpacity;
+		draftLayer.isVisible = this.draftLayerOpacity > 0.01;
+		draftLayer.isInteractive = isDraft;
+	}
+
+	private syncGameLayers(state: GameStateId): void {
+		if (this.runtime.layout.name !== Config.Layouts.Game) return;
+
+		const showHud = state === "WAVE_COMBAT" || state === "WAVE_PREP" || state === "WAVE_DRAFT";
+		const showEnd = state === "GAME_OVER" || state === "VICTORY";
+
+		this.setLayerState(Config.Layers.UiHud, showHud);
+		this.setLayerState(Config.Layers.UiPause, false);
+		this.setLayerState(Config.Layers.UiEnd, showEnd);
+	}
+
+	private setLayerState(layerName: string, visible: boolean): void {
+		const layer = this.runtime.layout.getLayer(layerName);
+		if (!layer) return;
+
+		layer.isVisible = visible;
+		layer.isInteractive = visible;
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"name": "Enemy",
+	"plugin-id": "Sprite",
+	"sid": 756192321886758,
+	"instanceVariables": [],
+	"behaviorTypes": [
+		{
+			"behaviorId": "Pathfinding",
+			"name": "Pathfinding",
+			"sid": 163935980540923
+		}
+	],
+	"effectTypes": [],
+	"members": [
+		"Runner",
+		"Zombie",
+		"Boss"
+	]
+}

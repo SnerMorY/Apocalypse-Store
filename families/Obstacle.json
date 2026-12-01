@@ -1,0 +1,17 @@
+{
+	"name": "Obstacle",
+	"plugin-id": "TiledBg",
+	"sid": 690858430396283,
+	"instanceVariables": [],
+	"behaviorTypes": [
+		{
+			"behaviorId": "solid",
+			"name": "Solid",
+			"sid": 879397780267716
+		}
+	],
+	"effectTypes": [],
+	"members": [
+		"WallTile"
+	]
+}
