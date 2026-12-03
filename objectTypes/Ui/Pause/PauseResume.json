@@ -1,0 +1,10 @@
+{
+	"name": "PauseResume",
+	"plugin-id": "Text",
+	"sid": 884102377126054,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

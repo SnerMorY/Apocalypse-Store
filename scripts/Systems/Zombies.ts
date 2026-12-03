@@ -89,6 +89,13 @@ export class ZombieSystem {
 		return this.zombies.size;
 	}
 
+	/** Чит: убить всех зомби сразу */
+	public killAllZombies(): void {
+		for (const entity of Array.from(this.zombies.values())) {
+			this.killZombie(entity);
+		}
+	}
+
 	/** Возвращает инстансы зомби для проверки попаданий из Weapon.ts */
 	public getHitboxes(): IterableIterator<IWorldInstance> {
 		return this.zombies.keys();
@@ -96,7 +103,11 @@ export class ZombieSystem {
 
 	public reset(): void {
 		for (const entity of this.zombies.values()) {
-			entity.instance.destroy();
+			try {
+				entity.instance.destroy();
+			} catch {
+				// Инстанс уже уничтожен движком при смене лэйаута
+			}
 		}
 		this.zombies.clear();
 		this.obstacleMapRegenerated = false;
@@ -376,7 +387,7 @@ export class ZombieSystem {
 
 	private killZombie(entity: ZombieEntity): void {
 		this.zombies.delete(entity.instance);
-		entity.instance.destroy();
+		try { entity.instance.destroy(); } catch {}
 		this.onZombieKilledCallback?.(entity.type);
 	}
 

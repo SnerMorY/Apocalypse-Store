@@ -1,0 +1,10 @@
+{
+	"name": "PauseMenu",
+	"plugin-id": "Text",
+	"sid": 884102377126056,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

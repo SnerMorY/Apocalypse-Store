@@ -159,21 +159,29 @@ export class DraftUi {
 		const bg = this.runtime.objects.DraftCardBg?.getFirstInstance();
 		if (!bg) {
 			console.warn('[DraftUi] Не найден шаблон "DraftCardBg" на слое UI_Draft!');
-			this.template = null;
+			this.destroyTemplateInstances();
 			return;
 		}
 
-		this.template = {
-			baseY: bg.y,
-			bgWidth: bg.width,
-			bgHeight: bg.height,
-			title: this.captureTextTemplate(bg, "DraftCardTitle", -40, 40),
-			desc: this.captureTextTemplate(bg, "DraftCardDesc", 20, 80),
-			rarity: this.captureTextTemplate(bg, "DraftCardRarity", -85, 28),
-			category: this.captureTextTemplate(bg, "DraftCardCategory", 85, 28),
-			stacks: this.captureTextTemplate(bg, "DraftCardStacks", 110, 24),
-		};
+		// Запоминаем шаблон только при первом запуске
+		if (!this.template) {
+			this.template = {
+				baseY: bg.y,
+				bgWidth: bg.width,
+				bgHeight: bg.height,
+				title: this.captureTextTemplate(bg, "DraftCardTitle", -40, 40),
+				desc: this.captureTextTemplate(bg, "DraftCardDesc", 20, 80),
+				rarity: this.captureTextTemplate(bg, "DraftCardRarity", -85, 28),
+				category: this.captureTextTemplate(bg, "DraftCardCategory", 85, 28),
+				stacks: this.captureTextTemplate(bg, "DraftCardStacks", 110, 24),
+			};
+		}
 
+		// Всегда удаляем шаблонные экземпляры (при возврате из Menu они пересоздаются)
+		this.destroyTemplateInstances();
+	}
+
+	private destroyTemplateInstances(): void {
 		this.destroyAllInstances("DraftCardBg");
 		this.destroyAllInstances("DraftCardTitle");
 		this.destroyAllInstances("DraftCardDesc");
@@ -266,12 +274,12 @@ export class DraftUi {
 
 	private clearSlots(): void {
 		for (const slot of this.slots) {
-			slot.bg.destroy();
-			slot.title?.destroy();
-			slot.desc?.destroy();
-			slot.rarity?.destroy();
-			slot.category?.destroy();
-			slot.stacks?.destroy();
+			try { slot.bg.destroy(); } catch {}
+			try { slot.title?.destroy(); } catch {}
+			try { slot.desc?.destroy(); } catch {}
+			try { slot.rarity?.destroy(); } catch {}
+			try { slot.category?.destroy(); } catch {}
+			try { slot.stacks?.destroy(); } catch {}
 		}
 		this.slots = [];
 	}
@@ -456,7 +464,7 @@ export class DraftUi {
 		const cls = this.getObjectClass(name);
 		if (!cls || typeof cls.instances !== "function") return;
 		for (const inst of Array.from(cls.instances())) {
-			inst.destroy();
+			try { inst.destroy(); } catch {}
 		}
 	}
 }

@@ -19,6 +19,7 @@ export class WaveSystem {
 	private prepTimer: number = 0;
 	private runTime: number = 0;
 	private lastRealTimestamp: number = 0;
+	private zombiesKilled: number = 0;
 
     private isTimerPaused: boolean = false;
 	private timerScale: number = 1;
@@ -27,6 +28,10 @@ export class WaveSystem {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.zombieSystem = zombieSystem;
+
+		this.zombieSystem.setOnZombieKilled((_type: ZombieTypeId) => {
+			this.zombiesKilled++;
+		});
 	}
 
 	public reset(): void {
@@ -35,6 +40,7 @@ export class WaveSystem {
 		this.spawnTimer = 0;
 		this.prepTimer = 0;
 		this.runTime = 0;
+		this.zombiesKilled = 0;
 		this.isTimerPaused = false;
 		this.timerScale = 1;
 		this.lastRealTimestamp = performance.now();
@@ -50,6 +56,16 @@ export class WaveSystem {
 	/** Задать свой множитель скорости таймера (1 — обычно, 0.5 — в 2 раза медленнее) */
 	public setTimerScale(scale: number): void {
 		this.timerScale = Math.max(0, scale);
+	}
+
+	/** Чит: очистить очередь спавна, чтобы волна закончилась после убийства всех зомби */
+	public skipWave(): void {
+		this.spawnQueue = [];
+	}
+
+	/** Чит: мгновенно завершить фазу отдыха и начать следующую волну */
+	public skipPrep(): void {
+		this.prepTimer = 0;
 	}
 
 	/** Вызов из будущего DraftCards.ts, когда игрок выбрал карточку */
@@ -68,7 +84,7 @@ export class WaveSystem {
 				: 0;
 		this.lastRealTimestamp = now;
 
-		if (this.gameState.is("MENU", "GAME_OVER", "VICTORY")) return;
+		if (this.gameState.is("MENU", "GAME_OVER", "VICTORY", "PAUSED")) return;
 
 		this.updateRunTimer(dt, realDt);
 
@@ -111,6 +127,10 @@ export class WaveSystem {
 
 	public getRunTime(): number {
 		return this.runTime;
+	}
+
+	public getZombiesKilled(): number {
+		return this.zombiesKilled;
 	}
 
 	// --- Внутренняя логика волн ---

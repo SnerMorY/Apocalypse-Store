@@ -43,6 +43,7 @@ export class WeaponSystem {
 	private reloadDuration: number = 0;
 
 	private bullets: ActiveBullet[] = [];
+	private waitMouseRelease: boolean = false;
 
 	constructor(
 		runtime: IRuntime,
@@ -58,9 +59,15 @@ export class WeaponSystem {
 		this.barricadesSystem = barricadesSystem;
 
 		// Сбрасываем активную перезарядку при выходе из боя/передышки (например, на драфте)
-		this.gameState.subscribe(({ current }) => {
+		this.gameState.subscribe(({ previous, current }) => {
 			if (current !== "WAVE_COMBAT" && current !== "WAVE_PREP") {
 				this.cancelReload();
+			}
+			if (
+				(current === "WAVE_COMBAT" || current === "WAVE_PREP") &&
+				(previous === "PAUSED" || previous === "MENU" || previous === "INIT")
+			) {
+				this.waitMouseRelease = true;
 			}
 		});
 
@@ -152,6 +159,8 @@ export class WeaponSystem {
 	}
 
 	public update(dt: number): void {
+		if (this.gameState.is("PAUSED")) return;
+
 		if (this.fireCooldown > 0) {
 			this.fireCooldown = Math.max(0, this.fireCooldown - dt);
 		}
@@ -206,6 +215,12 @@ export class WeaponSystem {
 	}
 
 	private getAvailabilityState(): WeaponAvailability {
+		if (this.gameState.is("PAUSED")) {
+			return this.gameState.previous === "WAVE_COMBAT" || this.gameState.previous === "WAVE_PREP"
+				? "busy"
+				: "hidden";
+		}
+
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) {
 			return "hidden";
 		}
@@ -245,11 +260,15 @@ export class WeaponSystem {
 	}
 
 	private handleShooting(gunSprite: ISpriteInstance, availability: WeaponAvailability): void {
+		const mouse = this.runtime.mouse;
+		if (!mouse || !mouse.isMouseButtonDown(0)) {
+			this.waitMouseRelease = false;
+			return;
+		}
+
+		if (this.waitMouseRelease) return;
 		if (availability !== "ready") return;
 		if (this.fireCooldown > 0) return;
-
-		const mouse = this.runtime.mouse;
-		if (!mouse || !mouse.isMouseButtonDown(0)) return;
 
 		if (this.ammo <= 0) {
 			this.startReload();
@@ -379,7 +398,11 @@ export class WeaponSystem {
 		for (const b of list) {
 			if (!b.destroyed) {
 				b.destroyed = true;
-				b.instance.destroy();
+				try {
+					b.instance.destroy();
+				} catch {
+					// Инстанс уже уничтожен движком при смене лэйаута
+				}
 			}
 		}
 	}

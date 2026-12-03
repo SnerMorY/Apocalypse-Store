@@ -1,0 +1,10 @@
+{
+	"name": "PauseRestart",
+	"plugin-id": "Text",
+	"sid": 884102377126055,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

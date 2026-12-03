@@ -20,6 +20,9 @@ export class MenuUi {
 
 	private baseScrollX: number | null = null;
 	private baseScrollY: number | null = null;
+	private pendingStart: boolean = false;
+	private menuVisibleTime: number = 0;
+	private static readonly START_DELAY = 0.5; // Секунд, пока меню «не готово» к старту
 
 	constructor(runtime: IRuntime, gameState: GameState) {
 		this.runtime = runtime;
@@ -34,17 +37,18 @@ export class MenuUi {
 		});
 
 		this.runtime.addEventListener("keydown", (e) => {
-			if (e.code === "Space" || e.code === "Enter") {
-				this.tryStartGame();
-			}
+			if (e.repeat) return;
+			this.tryStartGame();
 		});
 	}
 
 	private tryStartGame(): void {
+		if (this.pendingStart) return;
 		if (!this.gameState.is("MENU")) return;
 		if (this.runtime.layout.name !== Config.Layouts.Menu) return;
+		if (this.menuVisibleTime < MenuUi.START_DELAY) return;
 
-		this.runtime.goToLayout(Config.Layouts.Game);
+		this.pendingStart = true;
 	}
 
 	public update(dt: number): void {
@@ -52,6 +56,18 @@ export class MenuUi {
 		if (layout.name !== Config.Layouts.Menu) {
 			this.baseScrollX = null;
 			this.baseScrollY = null;
+			this.pendingStart = false;
+			this.menuVisibleTime = 0;
+			return;
+		}
+
+		this.menuVisibleTime += dt;
+
+		// Отложенный переход на Game в тике движка (вне обработчика pointerdown/keydown)
+		if (this.pendingStart) {
+			this.pendingStart = false;
+			this.gameState.gameStartedViaMenu = true;
+			this.runtime.goToLayout(Config.Layouts.Game);
 			return;
 		}
 

@@ -1,6 +1,6 @@
 {
 	"projectFormatVersion": 1,
-	"savedWithRelease": 46602,
+	"savedWithRelease": 50604,
 	"name": "Apocalypse Store - Refactored",
 	"runtime": "c3",
 	"useWorker": "auto",
@@ -9,84 +9,84 @@
 		{
 			"type": "plugin",
 			"id": "Keyboard",
-			"name": "Keyboard",
+			"name": "Клавиатура",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Mouse",
-			"name": "Mouse",
+			"name": "Мышь",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Particles",
-			"name": "Particles",
+			"name": "Частицы",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Sprite",
-			"name": "Sprite",
+			"name": "Спрайт",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Text",
-			"name": "Text",
+			"name": "Текст",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "TiledBg",
-			"name": "Tiled Background",
+			"name": "Тайловый фон",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "Bullet",
-			"name": "Bullet",
+			"name": "Пуля",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "Pathfinding",
-			"name": "Pathfinding",
+			"name": "Поиск пути",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "bound",
-			"name": "Bound to layout",
+			"name": "[Bound to]",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "destroy",
-			"name": "Destroy outside layout",
+			"name": "[Destroy outside]",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "scrollto",
-			"name": "Scroll To",
+			"name": "Следить за",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "solid",
-			"name": "Solid",
+			"name": "Твёрдый",
 			"author": "Scirra",
 			"bundled": false
 		}
@@ -172,6 +172,27 @@
 						],
 						"subfolders": [],
 						"name": "Barricades"
+					},
+					{
+						"items": [
+							"PauseDimmer",
+							"PauseHint",
+							"PauseMenu",
+							"PauseRestart",
+							"PauseResume",
+							"PauseTitle"
+						],
+						"subfolders": [],
+						"name": "Pause"
+					},
+					{
+						"items": [
+							"VictoryTitle",
+							"VictoryStats",
+							"VictoryRestart"
+						],
+						"subfolders": [],
+						"name": "Victory"
 					}
 				],
 				"name": "Ui"
@@ -250,8 +271,8 @@
 	},
 	"layouts": {
 		"items": [
-			"Game",
-			"Menu"
+			"Menu",
+			"Game"
 		],
 		"subfolders": []
 	},
@@ -389,6 +410,22 @@
 							"script-info": {
 								"purpose": "none"
 							}
+						},
+						{
+							"name": "PauseUi.ts",
+							"type": "application/typescript",
+							"sid": 884102377126058,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "VictoryUi.ts",
+							"type": "application/typescript",
+							"sid": 728394610582734,
+							"script-info": {
+								"purpose": "none"
+							}
 						}
 					],
 					"subfolders": [],
@@ -521,6 +558,10 @@
 		],
 		"subfolders": []
 	},
+	"models3d": {
+		"items": [],
+		"subfolders": []
+	},
 	"properties": {
 		"description": "",
 		"version": "1.0.0.0",
@@ -529,8 +570,8 @@
 		"authorEmail": "",
 		"authorWebsite": "",
 		"appId": "",
+		"saveLLMContextFile": true,
 		"pixelRounding": false,
-		"zAxisScale": "regular",
 		"fov": 0.7853981633974483,
 		"useLoaderLayout": false,
 		"fullscreenMode": "letterbox-scale",
@@ -560,6 +601,7 @@
 		"multitexturing": "auto",
 		"gpuPreference": "high-performance",
 		"framerateMode": "vsync",
+		"fixedFramerate": 30,
 		"sampling": "nearest",
 		"downscaling": "medium",
 		"renderingMode": "auto",
@@ -570,6 +612,7 @@
 		"loaderStyle": "splash",
 		"preloadSounds": true,
 		"uidAllocationMode": "increment",
+		"zAxisScale": "regular",
 		"cordovaiOSScheme": "app",
 		"cordovaAndroidScheme": "https",
 		"exportFileStructure": "folders",

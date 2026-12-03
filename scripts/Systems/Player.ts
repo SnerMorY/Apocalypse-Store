@@ -78,6 +78,11 @@ export class PlayerSystem {
 		const hitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
 		const camera = this.runtime.objects.Camera.getFirstInstance();
 
+		if (hitbox) {
+			hitbox.x = Config.PlayerSpawn.x;
+			hitbox.y = Config.PlayerSpawn.y;
+		}
+
 		if (hitbox && camera) {
 			camera.x = hitbox.x;
 			camera.y = hitbox.y;
@@ -173,6 +178,8 @@ export class PlayerSystem {
 
 	/** Главный цикл обновления игрока */
 	public update(dt: number): void {
+		if (this.gameState.is("PAUSED")) return;
+
 		const hitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
 		const sprite = this.runtime.objects.PlayerSprite.getFirstInstance();
 		const camera = this.runtime.objects.Camera.getFirstInstance();

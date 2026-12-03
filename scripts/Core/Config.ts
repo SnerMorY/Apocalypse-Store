@@ -4,6 +4,7 @@ export const Config = {
 	TimeScale: {
 		Default: 1.0,
 		Draft: 0.25,
+		Paused: 0, // Полная остановка мира (меню паузы)
 	},
 
 	// Лэйауты
@@ -43,6 +44,7 @@ export const Config = {
 	},
 
 	// Игрок
+	PlayerSpawn: { x: 916, y: 600 },
 	PlayerSpeed: 350,
 	PlayerMaxHP: 5,
 	PlayerInvulnDuration: 0.8,
@@ -216,6 +218,7 @@ export const Config = {
 			WAVE_COMBAT: "scaled",
 			WAVE_DRAFT: "paused",
 			WAVE_PREP: "paused",
+			PAUSED: "paused",
 			GAME_OVER: "paused",
 			VICTORY: "paused",
 		},

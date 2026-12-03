@@ -7,6 +7,8 @@ import { DraftSystem } from "../Systems/DraftCards.ts";
 import { MenuUi } from "./MenuUi.ts";
 import { HudUi } from "./HudUi.ts";
 import { DraftUi } from "./DraftUi.ts";
+import { PauseUi } from "./PauseUi.ts";
+import { VictoryUi } from "./VictoryUi.ts";
 
 export class UiManager {
 	private runtime: IRuntime;
@@ -14,6 +16,8 @@ export class UiManager {
 	private menuUi: MenuUi;
 	private hudUi: HudUi;
 	private draftUi: DraftUi;
+	private pauseUi: PauseUi;
+	private victoryUi: VictoryUi;
 
 	private draftLayerOpacity: number = 0;
 	private lastRealTimestamp: number = 0;
@@ -31,7 +35,9 @@ export class UiManager {
 		this.draftUi = new DraftUi(runtime, gameState, draftSystem);
 
 		this.menuUi = new MenuUi(runtime, gameState);
-		this.hudUi = new HudUi(runtime, gameState, player, waves, weapon)
+		this.hudUi = new HudUi(runtime, gameState, player, waves, weapon);
+		this.pauseUi = new PauseUi(runtime, gameState);
+		this.victoryUi = new VictoryUi(runtime, gameState, waves);
 
 		this.gameState.subscribe(({ current }) => {
 			this.syncGameLayers(current);
@@ -43,6 +49,8 @@ export class UiManager {
 		this.lastRealTimestamp = performance.now();
 		this.hudUi.reset();
 		this.draftUi.reset();
+		this.pauseUi.reset();
+		this.victoryUi.reset();
 		this.syncGameLayers(this.gameState.current);
 
 		const draftLayer = this.runtime.layout.getLayer(Config.Layers.UiDraft);
@@ -70,6 +78,8 @@ export class UiManager {
 			this.hudUi.update(dt, realDt);
 			this.updateDraftDimmer(realDt);
 			this.draftUi.update(realDt);
+			this.pauseUi.update(dt, realDt);
+			this.victoryUi.update(dt, realDt);
 		}
 	}
 
@@ -96,11 +106,12 @@ export class UiManager {
 	private syncGameLayers(state: GameStateId): void {
 		if (this.runtime.layout.name !== Config.Layouts.Game) return;
 
-		const showHud = state === "WAVE_COMBAT" || state === "WAVE_PREP" || state === "WAVE_DRAFT";
+		const isPaused = state === "PAUSED";
+		const showHud = isPaused || state === "WAVE_COMBAT" || state === "WAVE_PREP" || state === "WAVE_DRAFT";
 		const showEnd = state === "GAME_OVER" || state === "VICTORY";
 
+		// UI_Pause управляется самим PauseUi (fade на realDt), тут его не трогаем
 		this.setLayerState(Config.Layers.UiHud, showHud);
-		this.setLayerState(Config.Layers.UiPause, false);
 		this.setLayerState(Config.Layers.UiEnd, showEnd);
 	}
 
