@@ -132,38 +132,45 @@ export class DraftUi {
 		const bg = this.runtime.objects.DraftCardBg?.getFirstInstance();
 		if (!bg) {
 			console.warn('[DraftUi] Не найден шаблон "DraftCardBg" на слое UI_Draft!');
-			this.template = null;
+			this.destroyTemplateInstances();
 			return;
 		}
 
-		const title = this.runtime.objects.DraftCardTitle?.getFirstInstance() ?? null;
-		const desc = this.runtime.objects.DraftCardDesc?.getFirstInstance() ?? null;
+		// Запоминаем шаблон только при первом запуске
+		if (!this.template) {
+			const title = this.runtime.objects.DraftCardTitle?.getFirstInstance() ?? null;
+			const desc = this.runtime.objects.DraftCardDesc?.getFirstInstance() ?? null;
 
-		this.template = {
-			baseY: bg.y,
-			bgWidth: bg.width,
-			bgHeight: bg.height,
-			hasTitle: Boolean(title),
-			titleOffsetX: title ? title.x - bg.x : 0,
-			titleOffsetY: title ? title.y - bg.y : -40,
-			titleWidth: title ? title.width : bg.width * 0.85,
-			titleHeight: title ? title.height : 40,
-			hasDesc: Boolean(desc),
-			descOffsetX: desc ? desc.x - bg.x : 0,
-			descOffsetY: desc ? desc.y - bg.y : 20,
-			descWidth: desc ? desc.width : bg.width * 0.85,
-			descHeight: desc ? desc.height : 80,
-		};
+			this.template = {
+				baseY: bg.y,
+				bgWidth: bg.width,
+				bgHeight: bg.height,
+				hasTitle: Boolean(title),
+				titleOffsetX: title ? title.x - bg.x : 0,
+				titleOffsetY: title ? title.y - bg.y : -40,
+				titleWidth: title ? title.width : bg.width * 0.85,
+				titleHeight: title ? title.height : 40,
+				hasDesc: Boolean(desc),
+				descOffsetX: desc ? desc.x - bg.x : 0,
+				descOffsetY: desc ? desc.y - bg.y : 20,
+				descWidth: desc ? desc.width : bg.width * 0.85,
+				descHeight: desc ? desc.height : 80,
+			};
+		}
 
-		// Удаляем все шаблонные экземпляры со сцены — дальше будем спавнить их динамически
+		// Всегда удаляем шаблонные экземпляры (при возврате из Menu они пересоздаются)
+		this.destroyTemplateInstances();
+	}
+
+	private destroyTemplateInstances(): void {
 		for (const inst of Array.from(this.runtime.objects.DraftCardBg?.instances() ?? [])) {
-			inst.destroy();
+			try { inst.destroy(); } catch {}
 		}
 		for (const inst of Array.from(this.runtime.objects.DraftCardTitle?.instances() ?? [])) {
-			inst.destroy();
+			try { inst.destroy(); } catch {}
 		}
 		for (const inst of Array.from(this.runtime.objects.DraftCardDesc?.instances() ?? [])) {
-			inst.destroy();
+			try { inst.destroy(); } catch {}
 		}
 	}
 
@@ -230,9 +237,9 @@ export class DraftUi {
 
 	private clearSlots(): void {
 		for (const slot of this.slots) {
-			slot.bg.destroy();
-			slot.title?.destroy();
-			slot.desc?.destroy();
+			try { slot.bg.destroy(); } catch {}
+			try { slot.title?.destroy(); } catch {}
+			try { slot.desc?.destroy(); } catch {}
 		}
 		this.slots = [];
 	}

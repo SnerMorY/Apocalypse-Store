@@ -1,0 +1,10 @@
+{
+	"name": "PauseHint",
+	"plugin-id": "Text",
+	"sid": 884102377126057,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

@@ -6,6 +6,7 @@ export const GameStatesConfig = {
 	WAVE_COMBAT: { timeScale: Config.TimeScale.Default },
 	WAVE_DRAFT: { timeScale: Config.TimeScale.Draft },
 	WAVE_PREP: { timeScale: Config.TimeScale.Default },
+	PAUSED: { timeScale: Config.TimeScale.Paused },
 	GAME_OVER: { timeScale: Config.TimeScale.Default },
 	VICTORY: { timeScale: Config.TimeScale.Default },
 } as const;
@@ -25,6 +26,10 @@ export class GameState {
 	private listeners: Set<StateChangeListener> = new Set();
 	private timeScaleOverrides: Map<GameStateId, number> = new Map();
 	private runtime?: IRuntime;
+	private _gameStartedViaMenu: boolean = false;
+
+	public get gameStartedViaMenu(): boolean { return this._gameStartedViaMenu; }
+	public set gameStartedViaMenu(v: boolean) { this._gameStartedViaMenu = v; }
 
 	constructor(initialState: GameStateId = Config.InitialState, runtime?: IRuntime) {
 		this.currentState = initialState;

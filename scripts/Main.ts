@@ -58,6 +58,7 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 	// Тестовый спавн зомби под курсором: Z = Walker, X = Runner (потом удалишь)
 	runtime.addEventListener("keydown", (e) => {
 		if (runtime.layout.name !== Config.Layouts.Game) return;
+		if (gameState.is("PAUSED")) return;
 		const mouse = runtime.mouse;
 		if (!mouse) return;
 
@@ -66,6 +67,14 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 
 		if (e.code === "KeyZ") zombieSystem.spawn("Walker", mx, my);
 		if (e.code === "KeyX") zombieSystem.spawn("Runner", mx, my);
+		if (e.code === "KeyP") {
+			if (gameState.is("WAVE_PREP")) {
+				waveSystem.skipPrep();
+			} else if (gameState.is("WAVE_COMBAT")) {
+				zombieSystem.killAllZombies();
+				waveSystem.skipWave();
+			}
+		}
 	});
 
 	runtime.getLayout(Config.Layouts.Menu)?.addEventListener("beforelayoutstart", () => {
@@ -73,6 +82,12 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 	});
 
 	runtime.getLayout(Config.Layouts.Game)?.addEventListener("beforelayoutstart", () => {
+		if (!gameState.gameStartedViaMenu) {
+			// Game загрузился напрямую (без перехода из меню) — вернуть в меню
+			runtime.goToLayout(Config.Layouts.Menu);
+			return;
+		}
+		gameState.gameStartedViaMenu = false;
 		gameState.set("INIT", true);
 	});
 

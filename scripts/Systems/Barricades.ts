@@ -441,10 +441,19 @@ export class BarricadesSystem {
 	}
 
 	private destroyPlanks(): void {
-		for (const b of this.barricades) {
-			for (const p of b.planks) {
-				p.instance.destroy();
+		for (const entry of this.barricades) {
+			for (const plank of entry.planks) {
+				if (plank) {
+					try {
+						(plank as unknown as { destroy?: () => void }).destroy?.();
+						(plank as unknown as { instance?: { destroy?: () => void } }).instance?.destroy?.();
+						(plank as unknown as { sprite?: { destroy?: () => void } }).sprite?.destroy?.();
+					} catch {
+						// Инстанс уже уничтожен движком при смене лэйаута
+					}
+				}
 			}
+			entry.planks = [];
 		}
 		this.barricades = [];
 	}
