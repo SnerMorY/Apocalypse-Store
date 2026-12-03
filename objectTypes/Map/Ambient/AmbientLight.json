@@ -1,0 +1,92 @@
+{
+	"name": "AmbientLight",
+	"plugin-id": "Sprite",
+	"sid": 537852643737171,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 400,
+						"height": 400,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 7464970,
+						"collisionPoly": {
+							"points": [
+								0.4575,
+								0.14,
+								0.5425,
+								0.14,
+								0.635,
+								0.1625,
+								0.74,
+								0.2275,
+								0.7725,
+								0.26,
+								0.825,
+								0.3375,
+								0.86,
+								0.46,
+								0.86,
+								0.54,
+								0.825,
+								0.6625,
+								0.7725,
+								0.74,
+								0.74,
+								0.7725,
+								0.635,
+								0.8375,
+								0.5425,
+								0.86,
+								0.4575,
+								0.86,
+								0.365,
+								0.8375,
+								0.26,
+								0.7725,
+								0.2275,
+								0.74,
+								0.1625,
+								0.635,
+								0.14,
+								0.54,
+								0.14,
+								0.46,
+								0.1625,
+								0.365,
+								0.2275,
+								0.26,
+								0.26,
+								0.2275,
+								0.365,
+								0.1625
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 134637060222866,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

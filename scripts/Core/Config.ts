@@ -38,6 +38,8 @@ export const Config = {
 		Left: "KeyA",
 		Right: "KeyD",
 		Dash: "ShiftLeft",
+		Repair: "KeyE",
+		Reload: "KeyR",
 	},
 
 	// Игрок
@@ -77,16 +79,38 @@ export const Config = {
 		Smoothness: 6,
 	},
 
+	Barricades: {
+		HitboxObjectName: "BarricadeHitbox",
+		PlankObjectName: "BarricadePlank",
+		RepairBarObjectName: "BarricadeRepairBar",
+		PromptObjectName: "BarricadePrompt",
+		SplintersObjectName: "BarricadeSplinters",
+		PlanksCount: 3,
+		MaxHp: 150,
+		RepairTimePerPlank: 1.2,
+		RepairRadius: 65,
+		ZombieHitCooldown: 0.5,
+		ZombieHitDamage: 12.5,
+		PlankMaxTiltDeg: 4,     // Лёгкий случайный наклон досок (±4°)
+		HitShakeDuration: 0.09, // Длительность тряски досок при ударе зомби
+		HitShakeMagnitude: 3,   // Амплитуда тряски досок (px)
+		NailPopDuration: 0.14,  // Длительность «прибивания» доски
+		NailPopScale: 1.32,     // Начальное увеличение доски в момент прибивания
+		BreakCameraShake: { magnitude: 3, duration: 0.08 },
+	},
+
 	// Оружие
 	Weapons: {
 		Pistol: {
-			fireRate: 3.5,        // выстрелов в секунду
+			fireRate: 3.5,
 			damage: 1,
 			bulletSpeed: 1200,
-			bulletLifetime: 1.5,  // сек до автоудаления
-			spreadDeg: 2,         // разброс в градусах
-			pellets: 1,           // кол-во пуль за выстрел
+			bulletLifetime: 1.5,
+			spreadDeg: 2,
+			pellets: 1,
 			knockback: 25,
+			magSize: 12,
+			reloadTime: 1.0,
 		},
 		Shotgun: {
 			fireRate: 1.1,
@@ -96,6 +120,8 @@ export const Config = {
 			spreadDeg: 18,
 			pellets: 5,
 			knockback: 45,
+			magSize: 4,
+			reloadTime: 1.8,
 		},
 	},
 

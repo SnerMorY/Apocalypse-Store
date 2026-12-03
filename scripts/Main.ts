@@ -5,6 +5,7 @@ import { ZombieSystem } from "./Systems/Zombies.ts";
 import { WeaponSystem } from "./Systems/Weapon.ts";
 import { WaveSystem } from "./Systems/Waves.ts";
 import { DraftSystem } from "./Systems/DraftCards.ts";
+import { BarricadesSystem } from "./Systems/Barricades.ts";
 import { UiManager } from "./Ui/UiManager.ts";
 
 export interface IGameSystem {
@@ -26,14 +27,16 @@ runOnStartup(async (runtime) => {
 
 function onBeforeProjectStart(runtime: IRuntime): void {
 	const playerSystem = new PlayerSystem(runtime, gameState);
-	const zombieSystem = new ZombieSystem(runtime, gameState, playerSystem);
+	const barricadesSystem = new BarricadesSystem(runtime, gameState, playerSystem);
+	const zombieSystem = new ZombieSystem(runtime, gameState, playerSystem, barricadesSystem);
 	const waveSystem = new WaveSystem(runtime, gameState, zombieSystem);
-	const weaponSystem = new WeaponSystem(runtime, gameState, playerSystem, zombieSystem);
+	const weaponSystem = new WeaponSystem(runtime, gameState, playerSystem, zombieSystem, barricadesSystem);
 	const draftSystem = new DraftSystem(runtime, gameState, playerSystem, weaponSystem, waveSystem);
-	uiManager = new UiManager(runtime, gameState, playerSystem, waveSystem, draftSystem);
+	uiManager = new UiManager(runtime, gameState, playerSystem, waveSystem, draftSystem, weaponSystem);
 
 	gameSystems = [
 		playerSystem,
+		barricadesSystem,
 		zombieSystem,
 		waveSystem,
 		weaponSystem,
