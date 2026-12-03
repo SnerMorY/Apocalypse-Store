@@ -1,0 +1,23 @@
+{
+	"name": "BarricadeSplinters",
+	"plugin-id": "Particles",
+	"sid": 655101343845860,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"image": {
+		"width": 250,
+		"height": 250,
+		"originX": 0.5,
+		"originY": 0.5,
+		"originalSource": "",
+		"exportFormat": "lossless",
+		"exportQuality": 0.8,
+		"fileType": "image/png",
+		"imageSpriteId": 1932,
+		"useCollisionPoly": true,
+		"tag": ""
+	}
+}

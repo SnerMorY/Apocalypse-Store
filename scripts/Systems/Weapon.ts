@@ -3,8 +3,10 @@ import { GameState } from "../Core/GameState.ts";
 import { getObstaclesByTag } from "../Core/Collision.ts";
 import { PlayerSystem } from "./Player.ts";
 import { ZombieSystem } from "./Zombies.ts";
+import { BarricadesSystem } from "./Barricades.ts";
 
 export type WeaponId = keyof typeof Config.Weapons;
+type WeaponAvailability = "ready" | "busy" | "hidden";
 
 interface ActiveBullet {
 	instance: IWorldInstance;
@@ -22,10 +24,20 @@ export class WeaponSystem {
 	private gameState: GameState;
 	private playerSystem: PlayerSystem;
 	private zombieSystem: ZombieSystem;
+	private barricadesSystem: BarricadesSystem;
 
 	private currentWeapon: WeaponId = "Pistol";
 	private fireCooldown: number = 0;
 	private fireRateBonus: number = 0;
+	private busyPulseTime: number = 0;
+
+	// Обойма и перезарядка
+	private ammo: number = Config.Weapons.Pistol.magSize;
+	private magSizeBonus: number = 0;      // плоский бонус (+N патронов)
+	private magSizeMultiplier: number = 1; // процентный бонус (например, 1.5 = +50%)
+	private reloadTimeMultiplier: number = 1;
+	private reloadTimer: number = 0;
+	private reloadDuration: number = 0;
 
 	private bullets: ActiveBullet[] = [];
 
@@ -33,19 +45,38 @@ export class WeaponSystem {
 		runtime: IRuntime,
 		gameState: GameState,
 		playerSystem: PlayerSystem,
-		zombieSystem: ZombieSystem
+		zombieSystem: ZombieSystem,
+		barricadesSystem: BarricadesSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
 		this.zombieSystem = zombieSystem;
+		this.barricadesSystem = barricadesSystem;
+
+		// Сбрасываем активную перезарядку при выходе из боя/передышки (например, на драфте)
+		this.gameState.subscribe(({ current }) => {
+			if (current !== "WAVE_COMBAT" && current !== "WAVE_PREP") {
+				this.cancelReload();
+			}
+		});
+
+		this.bindReloadInput();
 	}
 
-	/** Сброс оружия и очистка всех пуль при старте забега (INIT) */
+	/** Сброс оружия, обоймы и пуль при старте забега (INIT) */
 	public reset(): void {
 		this.currentWeapon = "Pistol";
 		this.fireCooldown = 0;
 		this.fireRateBonus = 0;
+		this.busyPulseTime = 0;
+
+		this.magSizeBonus = 0;
+		this.magSizeMultiplier = 1;
+		this.reloadTimeMultiplier = 1;
+		this.cancelReload();
+		this.ammo = this.getMaxAmmo();
+
 		this.clearAllBullets();
 	}
 
@@ -53,11 +84,53 @@ export class WeaponSystem {
 	public setWeapon(weaponId: WeaponId): void {
 		this.currentWeapon = weaponId;
 		this.fireCooldown = 0;
+		this.cancelReload();
+		this.ammo = this.getMaxAmmo();
 	}
 
-	/** Увеличение скорострельности (для DraftCards.ts) */
+	// --- Методы для карточек (DraftCards.ts) ---
+
 	public addFireRate(bonus: number): void {
 		this.fireRateBonus += bonus;
+	}
+
+	/** Плоское расширение магазина (+N патронов) */
+	public addMagSizeBonus(amount: number): void {
+		this.magSizeBonus += amount;
+		this.ammo = Math.min(this.getMaxAmmo(), this.ammo + amount);
+	}
+
+	/** Процентное расширение магазина (например, 0.5 = +50% к базе) */
+	public addMagSizePercent(percent: number): void {
+		const prevMax = this.getMaxAmmo();
+		this.magSizeMultiplier = Math.max(0.2, this.magSizeMultiplier + percent);
+		const diff = Math.max(0, this.getMaxAmmo() - prevMax);
+		this.ammo = Math.min(this.getMaxAmmo(), this.ammo + diff);
+	}
+
+	/** Ускорение перезарядки (например, 0.25 сокращает время на 25% от базы) */
+	public reduceReloadTimePercent(percent: number): void {
+		this.reloadTimeMultiplier = Math.max(0.25, this.reloadTimeMultiplier - percent);
+	}
+
+	// --- Геттеры для HudUi.ts ---
+
+	public getAmmo(): number {
+		return this.ammo;
+	}
+
+	public getMaxAmmo(): number {
+		const base = Config.Weapons[this.currentWeapon].magSize;
+		return Math.max(1, Math.round(base * this.magSizeMultiplier) + this.magSizeBonus);
+	}
+
+	public isReloading(): boolean {
+		return this.reloadTimer > 0;
+	}
+
+	public getReloadProgress(): number {
+		if (this.reloadTimer <= 0 || this.reloadDuration <= 0) return 0;
+		return Math.max(0, Math.min(1, 1 - this.reloadTimer / this.reloadDuration));
 	}
 
 	public update(dt: number): void {
@@ -65,40 +138,115 @@ export class WeaponSystem {
 			this.fireCooldown = Math.max(0, this.fireCooldown - dt);
 		}
 
+		this.updateReload(dt);
+
 		const playerSprite = this.runtime.objects.PlayerSprite.getFirstInstance();
 		const gunSprite = this.runtime.objects.Pistol.getFirstInstance();
 
 		if (playerSprite && gunSprite) {
-			this.updateGunVisual(playerSprite, gunSprite);
-			this.handleShooting(gunSprite);
+			const availability = this.getAvailabilityState();
+			this.updateGunVisual(playerSprite, gunSprite, availability, dt);
+			this.handleShooting(gunSprite, availability);
 		}
 
 		this.updateBullets(dt);
 	}
 
-	/** Привязка спрайта оружия к ImagePoint(1) игрока */
-	private updateGunVisual(playerSprite: ISpriteInstance, gunSprite: ISpriteInstance): void {
+	private bindReloadInput(): void {
+		this.runtime.addEventListener("keydown", (e) => {
+			if (e.code !== Config.Controls.Reload) return;
+			// Срабатывает только в бою/передышке, не мешает удержанию R на GAME_OVER
+			if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) return;
+			this.startReload();
+		});
+	}
+
+	public startReload(): boolean {
+		if (this.isReloading()) return false;
+		if (this.ammo >= this.getMaxAmmo()) return false;
+		if (this.barricadesSystem.isRepairing()) return false;
+
+		const baseReload = Config.Weapons[this.currentWeapon].reloadTime;
+		this.reloadDuration = Math.max(0.15, baseReload * this.reloadTimeMultiplier);
+		this.reloadTimer = this.reloadDuration;
+		return true;
+	}
+
+	private cancelReload(): void {
+		this.reloadTimer = 0;
+		this.reloadDuration = 0;
+	}
+
+	private updateReload(dt: number): void {
+		if (this.reloadTimer <= 0) return;
+
+		this.reloadTimer = Math.max(0, this.reloadTimer - dt);
+		if (this.reloadTimer <= 0) {
+			this.ammo = this.getMaxAmmo();
+			this.reloadDuration = 0;
+		}
+	}
+
+	private getAvailabilityState(): WeaponAvailability {
+		if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) {
+			return "hidden";
+		}
+
+		if (this.barricadesSystem.isRepairing() || this.isReloading()) {
+			return "busy";
+		}
+
+		return "ready";
+	}
+
+	private updateGunVisual(
+		playerSprite: ISpriteInstance,
+		gunSprite: ISpriteInstance,
+		availability: WeaponAvailability,
+		dt: number
+	): void {
 		gunSprite.x = playerSprite.getImagePointX(1);
 		gunSprite.y = playerSprite.getImagePointY(1);
 		gunSprite.angle = playerSprite.angle;
+
+		if (availability === "hidden") {
+			gunSprite.isVisible = false;
+			this.busyPulseTime = 0;
+			return;
+		}
+
+		gunSprite.isVisible = true;
+
+		if (availability === "busy") {
+			this.busyPulseTime += dt;
+			gunSprite.opacity = 0.4 + Math.sin(this.busyPulseTime * 9) * 0.15;
+		} else {
+			this.busyPulseTime = 0;
+			gunSprite.opacity = 1;
+		}
 	}
 
-	/** Проверка ЛКМ и выстрел */
-	private handleShooting(gunSprite: ISpriteInstance): void {
-		if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) return;
+	private handleShooting(gunSprite: ISpriteInstance, availability: WeaponAvailability): void {
+		if (availability !== "ready") return;
 		if (this.fireCooldown > 0) return;
 
 		const mouse = this.runtime.mouse;
 		if (!mouse || !mouse.isMouseButtonDown(0)) return;
 
+		if (this.ammo <= 0) {
+			this.startReload();
+			return;
+		}
+
 		this.fire(gunSprite);
 	}
 
-	/** Спавн пуль с учётом разброса, количества дробин и тряски камеры */
 	private fire(gunSprite: ISpriteInstance): void {
 		const stats = Config.Weapons[this.currentWeapon];
 		const effectiveFireRate = Math.max(0.5, stats.fireRate + this.fireRateBonus);
 		this.fireCooldown = 1 / effectiveFireRate;
+
+		this.ammo = Math.max(0, this.ammo - 1);
 
 		const spawnX = gunSprite.getImagePointX(1);
 		const spawnY = gunSprite.getImagePointY(1);
@@ -138,9 +286,13 @@ export class WeaponSystem {
 			Config.CameraShake.Shoot.magnitude,
 			Config.CameraShake.Shoot.duration
 		);
+
+		// Автоперезарядка сразу после последнего патрона
+		if (this.ammo <= 0) {
+			this.startReload();
+		}
 	}
 
-	/** Движение пуль, столкновение со стенами и попадание по зомби */
 	private updateBullets(dt: number): void {
 		if (this.bullets.length === 0) return;
 

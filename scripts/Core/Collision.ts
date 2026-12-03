@@ -46,6 +46,14 @@ export function getObstaclesByTag(runtime: IRuntime, tag: CollisionTag): IWorldI
 				result.push(inst as IWorldInstance);
 			}
 		}
+		if (tag === Config.CollisionTags.Player) {
+			const barricades = objectsMap[Config.Barricades.HitboxObjectName];
+			if (barricades && typeof barricades.instances === "function") {
+				for (const raw of barricades.instances()) {
+					result.push(raw as IWorldInstance);
+				}
+			}
+		}
 		return result;
 	}
 

@@ -1,9 +1,11 @@
 import { GameState } from "../Core/GameState.ts";
 import { PlayerSystem } from "../Systems/Player.ts";
 import { WaveSystem } from "../Systems/Waves.ts";
+import { WeaponSystem } from "../Systems/Weapon.ts";
 
 const FADABLE_HUD_OBJECTS = [
 	"HudHpText",
+	"HudAmmoText",
 	"HudWaveText",
 	"HudZombiesText",
 	"HudTimerText",
@@ -24,8 +26,10 @@ export class HudUi {
 	private gameState: GameState;
 	private player: PlayerSystem;
 	private waves: WaveSystem;
+	private weapon: WeaponSystem;
 
 	private lastHp: number = -1;
+	private lastAmmoText: string = "";
 	private lastWaveText: string = "";
 	private lastZombies: number = -1;
 	private lastTimerText: string = "";
@@ -37,16 +41,19 @@ export class HudUi {
 		runtime: IRuntime,
 		gameState: GameState,
 		player: PlayerSystem,
-		waves: WaveSystem
+		waves: WaveSystem,
+		weapon: WeaponSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.player = player;
 		this.waves = waves;
+		this.weapon = weapon;
 	}
 
 	public reset(): void {
 		this.lastHp = -1;
+		this.lastAmmoText = "";
 		this.lastWaveText = "";
 		this.lastZombies = -1;
 		this.lastTimerText = "";
@@ -59,6 +66,7 @@ export class HudUi {
 
 	public update(_dt: number, realDt: number = 0): void {
 		this.syncHp();
+		this.syncAmmo();
 		this.syncWave();
 		this.syncZombies();
 		this.syncTimer();
@@ -118,6 +126,20 @@ export class HudUi {
 
 		this.lastHp = currentHp;
 		hpText.text = `HP: ${currentHp}`;
+	}
+
+	private syncAmmo(): void {
+		const text = this.weapon.isReloading()
+			? "Перезарядка..."
+			: `${this.weapon.getAmmo()}/${this.weapon.getMaxAmmo()}`;
+
+		if (text === this.lastAmmoText) return;
+
+		const ammoText = this.getTextObject("HudAmmoText");
+		if (!ammoText) return;
+
+		this.lastAmmoText = text;
+		ammoText.text = text;
 	}
 
 	private syncWave(): void {

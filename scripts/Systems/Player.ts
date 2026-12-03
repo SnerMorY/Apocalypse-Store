@@ -128,6 +128,7 @@ export class PlayerSystem {
 		const hitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
 		const sprite = this.runtime.objects.PlayerSprite.getFirstInstance();
 		const camera = this.runtime.objects.Camera.getFirstInstance();
+		const light = this.runtime.objects.AmbientLight.getFirstInstance();
 
 		if (!hitbox) return;
 
@@ -146,6 +147,10 @@ export class PlayerSystem {
 
 		if (camera) {
 			this.updateCamera(hitbox, camera, dt);
+		}
+		if (light) {
+			light.x = hitbox.x;
+			light.y = hitbox.y;
 		}
 	}
 

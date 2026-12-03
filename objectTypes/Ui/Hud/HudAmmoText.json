@@ -1,0 +1,10 @@
+{
+	"name": "HudAmmoText",
+	"plugin-id": "Text",
+	"sid": 463710533973239,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

@@ -2,6 +2,7 @@ import { Config } from "../Core/Config.ts";
 import { GameState, GameStateId } from "../Core/GameState.ts";
 import { PlayerSystem } from "../Systems/Player.ts";
 import { WaveSystem } from "../Systems/Waves.ts";
+import { WeaponSystem } from "../Systems/Weapon.ts";
 import { DraftSystem } from "../Systems/DraftCards.ts";
 import { MenuUi } from "./MenuUi.ts";
 import { HudUi } from "./HudUi.ts";
@@ -22,14 +23,15 @@ export class UiManager {
 		gameState: GameState,
 		player: PlayerSystem,
 		waves: WaveSystem,
-		draftSystem: DraftSystem
+		draftSystem: DraftSystem,
+		weapon: WeaponSystem,
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.draftUi = new DraftUi(runtime, gameState, draftSystem);
 
 		this.menuUi = new MenuUi(runtime, gameState);
-		this.hudUi = new HudUi(runtime, gameState, player, waves);
+		this.hudUi = new HudUi(runtime, gameState, player, waves, weapon)
 
 		this.gameState.subscribe(({ current }) => {
 			this.syncGameLayers(current);

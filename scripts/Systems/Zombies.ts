@@ -2,6 +2,7 @@ import { Config } from "../Core/Config.ts";
 import { GameState } from "../Core/GameState.ts";
 import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.ts";
 import { PlayerSystem } from "./Player.ts";
+import { BarricadesSystem } from "./Barricades.ts";
 
 export type ZombieTypeId = keyof typeof Config.Zombies;
 export type ZombieTargetType = (typeof Config.Zombies)[ZombieTypeId]["targetType"];
@@ -47,6 +48,9 @@ interface ZombieEntity {
 	knockVy: number;
 	hitFlashTimer: number;
 
+	// Атака баррикад
+	barricadeHitTimer: number;
+
 	// Навигация
 	repathTimer: number;
 	isFindingPath: boolean;
@@ -58,16 +62,23 @@ export class ZombieSystem {
 	private runtime: IRuntime;
 	private gameState: GameState;
 	private playerSystem: PlayerSystem;
+	private barricadesSystem: BarricadesSystem;
 
 	private zombies: Map<IWorldInstance, ZombieEntity> = new Map();
 	private obstacleMapRegenerated: boolean = false;
 	private zombieIdCounter: number = 0;
 	private onZombieKilledCallback?: (type: ZombieTypeId) => void;
 
-	constructor(runtime: IRuntime, gameState: GameState, playerSystem: PlayerSystem) {
+	constructor(
+		runtime: IRuntime,
+		gameState: GameState,
+		playerSystem: PlayerSystem,
+		barricadesSystem: BarricadesSystem
+	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
+		this.barricadesSystem = barricadesSystem;
 	}
 
 	public setOnZombieKilled(callback: (type: ZombieTypeId) => void): void {
@@ -127,6 +138,7 @@ export class ZombieSystem {
 			knockVx: 0,
 			knockVy: 0,
 			hitFlashTimer: 0,
+			barricadeHitTimer: 0,
 
 			repathTimer: Config.ZombieMotion.RepathInterval,
 			isFindingPath: false,
@@ -138,7 +150,10 @@ export class ZombieSystem {
 
 		if (Config.ZombieMotion.Debug) {
 			const pf = this.getPathfinding(instance);
-			console.log(`[Zombie #${id}] Спавн (${type}) в (${Math.round(x)}, ${Math.round(y)}). Pathfinding найден:`, Boolean(pf));
+			console.log(
+				`[Zombie #${id}] Спавн (${type}) в (${Math.round(x)}, ${Math.round(y)}). Pathfinding найден:`,
+				Boolean(pf)
+			);
 		}
 
 		this.requestPath(entity);
@@ -176,6 +191,11 @@ export class ZombieSystem {
 		if (this.zombies.size === 0) return;
 
 		const obstacles = getObstaclesByTag(this.runtime, Config.CollisionTags.Zombie);
+		const intactBarricades = this.barricadesSystem.getIntactBarricades();
+		const zombieObstacles = [
+			...obstacles,
+			...intactBarricades.map((b) => b.hitbox),
+		];
 		const playerHitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
 
 		for (const entity of Array.from(this.zombies.values())) {
@@ -187,7 +207,8 @@ export class ZombieSystem {
 				this.requestPath(entity, target);
 			}
 
-			this.updateMovement(entity, target, obstacles, dt);
+			this.updateMovement(entity, target, zombieObstacles, dt);
+			this.handleBarricadeAttack(entity, intactBarricades, dt);
 			this.updateVisuals(entity, target, dt);
 
 			if (playerHitbox && entity.instance.testOverlap(playerHitbox)) {
@@ -300,6 +321,33 @@ export class ZombieSystem {
 		resolveSoftCollisions(z, obstacles, motion, dt);
 	}
 
+	private handleBarricadeAttack(
+		entity: ZombieEntity,
+		intactBarricades: ReturnType<BarricadesSystem["getIntactBarricades"]>,
+		dt: number
+	): void {
+		if (entity.barricadeHitTimer > 0) {
+			entity.barricadeHitTimer = Math.max(0, entity.barricadeHitTimer - dt);
+			return;
+		}
+
+		const z = entity.instance;
+		const reach = Math.max(z.width, z.height) * 0.6 + 8;
+
+		for (const b of intactBarricades) {
+			const hb = b.hitbox;
+			const dx = Math.max(Math.abs(z.x - hb.x) - hb.width * 0.5, 0);
+			const dy = Math.max(Math.abs(z.y - hb.y) - hb.height * 0.5, 0);
+
+			if (Math.hypot(dx, dy) <= reach) {
+				const dmg = entity.type === "Boss" ? b.maxHp : Config.Barricades.ZombieHitDamage;
+				this.barricadesSystem.damageBarricade(b.id, dmg);
+				entity.barricadeHitTimer = Config.Barricades.ZombieHitCooldown;
+				break;
+			}
+		}
+	}
+
 	private updateVisuals(entity: ZombieEntity, target: PathNodePoint | null, dt: number): void {
 		const z = entity.instance;
 
@@ -395,7 +443,9 @@ export class ZombieSystem {
 				if (Config.ZombieMotion.Debug) {
 					console.log(
 						`[Zombie #${entity.id}] Путь найден: ${nodes.length} узлов`,
-						nodes.length > 0 ? nodes.map((n) => `(${Math.round(n.x)},${Math.round(n.y)})`).join(" -> ") : "ПУСТО (идёт напрямую!)"
+						nodes.length > 0
+							? nodes.map((n) => `(${Math.round(n.x)},${Math.round(n.y)})`).join(" -> ")
+							: "ПУСТО (идёт напрямую!)"
 					);
 				}
 
