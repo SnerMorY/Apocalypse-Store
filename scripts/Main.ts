@@ -31,7 +31,7 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 	const zombieSystem = new ZombieSystem(runtime, gameState, playerSystem, barricadesSystem);
 	const waveSystem = new WaveSystem(runtime, gameState, zombieSystem);
 	const weaponSystem = new WeaponSystem(runtime, gameState, playerSystem, zombieSystem, barricadesSystem);
-	const draftSystem = new DraftSystem(runtime, gameState, playerSystem, weaponSystem, waveSystem);
+	const draftSystem = new DraftSystem(runtime, gameState, playerSystem, weaponSystem, waveSystem, barricadesSystem);
 	uiManager = new UiManager(runtime, gameState, playerSystem, waveSystem, draftSystem, weaponSystem);
 
 	gameSystems = [
@@ -55,9 +55,14 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 		}
 	});
 
-	// Тестовый спавн зомби под курсором: Z = Walker, X = Runner (потом удалишь)
 	runtime.addEventListener("keydown", (e) => {
 		if (runtime.layout.name !== Config.Layouts.Game) return;
+
+		if (e.code === "KeyC") {
+			draftSystem.openDebugDraft();
+			return;
+		}
+
 		const mouse = runtime.mouse;
 		if (!mouse) return;
 

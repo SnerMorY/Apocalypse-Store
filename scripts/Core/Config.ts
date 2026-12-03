@@ -182,6 +182,19 @@ export const Config = {
 			epic: 12,
 			legendary: 3,
 		},
+		Rarities: {
+			common: { label: "Обычная", colorRgb: [0.92, 0.92, 0.95] as [number, number, number] },
+			rare: { label: "Редкая", colorRgb: [0.35, 0.65, 1.0] as [number, number, number] },
+			epic: { label: "Эпическая", colorRgb: [0.75, 0.4, 1.0] as [number, number, number] },
+			legendary: { label: "Легендарная", colorRgb: [1.0, 0.78, 0.2] as [number, number, number] },
+		},
+		Categories: {
+			combat: { label: "Бой" },
+			defense: { label: "Защита" },
+			mobility: { label: "Передвижение" },
+			utility: { label: "Оснащение" },
+			special: { label: "Особое" },
+		},
 	},
 
 	Waves: [

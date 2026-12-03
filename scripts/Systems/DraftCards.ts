@@ -3,15 +3,16 @@ import { GameState } from "../Core/GameState.ts";
 import { PlayerSystem } from "./Player.ts";
 import { WeaponSystem } from "./Weapon.ts";
 import { WaveSystem } from "./Waves.ts";
+import { BarricadesSystem } from "./Barricades.ts";
 
 export type CardRarity = keyof typeof Config.Draft.RarityWeights;
-export type CardCategory = "stat" | "weapon" | "ability";
+export type CardCategory = keyof typeof Config.Draft.Categories;
 
-/** Контекст, который получает каждая карточка при проверке и применении */
 export interface DraftContext {
 	runtime: IRuntime;
 	player: PlayerSystem;
 	weapon: WeaponSystem;
+	barricades: BarricadesSystem;
 }
 
 export interface DraftCardDefinition {
@@ -20,74 +21,120 @@ export interface DraftCardDefinition {
 	description: string;
 	category: CardCategory;
 	rarity: CardRarity;
-	/** Ручной вес шанса выпадения (если не указан — берётся из Config.Draft.RarityWeights) */
+	isAbility?: boolean;
 	weight?: number;
-	/** Сколько раз за забег можно взять эту карточку (undefined = бесконечно) */
 	maxStacks?: number;
-	/** Условие появления карточки в пуле (например, наличие нужной абилки) */
 	canOffer?: (ctx: DraftContext) => boolean;
-	/** Эффект при выборе карточки */
 	apply: (ctx: DraftContext) => void;
 }
 
-/** Каталог всех карточек игры */
+function fmt(value: number): string {
+	return Number(value.toFixed(2)).toString();
+}
+
+const PISTOL = Config.Weapons.Pistol;
+const DMG_ADD = fmt(PISTOL.damage * 0.35);
+const KB_ADD = fmt(PISTOL.knockback * 0.5);
+const FR_ADD = fmt(PISTOL.fireRate * 0.35);
+const MAG_ADD = Math.max(1, Math.round(PISTOL.magSize * 0.5));
+const RELOAD_SUB = fmt(PISTOL.reloadTime * 0.25);
+const SPEED_ADD = Math.round(Config.PlayerSpeed * 0.15);
+const BARRICADE_HP_ADD = Math.round(Config.Barricades.MaxHp * 0.5);
+const REPAIR_SUB = fmt(Config.Barricades.RepairTimePerPlank - Config.Barricades.RepairTimePerPlank / 1.25);
+
 export const DRAFT_CARDS_CATALOG: DraftCardDefinition[] = [
 	{
-		id: "stat_firerate",
-		title: "Ловкие пальцы",
-		description: "+0.8 к скорострельности",
-		category: "stat",
-		rarity: "common",
-		apply: ({ weapon }) => {
-			weapon.addFireRate(0.8);
-		},
-	},
-	{
-		id: "stat_hp",
-		title: "Аптечка",
-		description: "+1 к макс. HP и лечение на 2 HP",
-		category: "stat",
-		rarity: "common",
-		apply: ({ player }) => {
-			player.addMaxHp(1, 2);
-		},
-	},
-	{
-		id: "stat_movespeed",
-		title: "Кроссовки",
-		description: "+45 к скорости передвижения",
-		category: "stat",
-		rarity: "common",
-		apply: ({ player }) => {
-			player.addSpeed(45);
-		},
-	},
-
-	/* --- Примеры на будущее (оружие и абилки) ---
-	{
-		id: "weapon_shotgun",
-		title: "Дробовик",
-		description: "Открывает дробовик (5 дробин за выстрел)",
-		category: "weapon",
-		rarity: "epic",
-		weight: 10, // можно переопределить шанс вручную
-		maxStacks: 1,
-		apply: ({ weapon }) => {
-			weapon.setWeapon("Shotgun");
-		},
-	},
-	{
-		id: "ability_dash",
-		title: "Рывок",
-		description: "Открывает рывок на LeftShift с неуязвимостью",
-		category: "ability",
+		id: "combat_heavy_caliber",
+		title: "Мощные пули",
+		description: `+${DMG_ADD} урона, +${KB_ADD} отброса`,
+		category: "combat",
 		rarity: "rare",
-		maxStacks: 1,
-		apply: ({ player }) => {
-			// player.unlockAbility("dash");
+		maxStacks: 3,
+		apply: ({ weapon }) => {
+			weapon.addDamagePercent(0.35);
+			weapon.addKnockbackPercent(0.5);
 		},
 	},
-	*/
+	{
+		id: "defense_reinforced_timber",
+		title: "Крепкие доски",
+		description: `+${BARRICADE_HP_ADD} HP окнам, -${REPAIR_SUB} с к починке`,
+		category: "defense",
+		rarity: "rare",
+		maxStacks: 2,
+		apply: ({ barricades }) => {
+			barricades.addMaxHpBonus(BARRICADE_HP_ADD);
+			barricades.addRepairSpeedPercent(0.25);
+		},
+	},
+	{
+		id: "mobility_light_sole",
+		title: "Быстрый шаг",
+		description: `+${SPEED_ADD} к скорости бега`,
+		category: "mobility",
+		rarity: "common",
+		maxStacks: 2,
+		apply: ({ player }) => {
+			player.addSpeed(SPEED_ADD);
+		},
+	},
+	{
+		id: "combat_drum_mag",
+		title: "Скорострел",
+		description: `+${FR_ADD} выстр/с, +${MAG_ADD} патронов`,
+		category: "combat",
+		rarity: "epic",
+		maxStacks: 2,
+		apply: ({ weapon }) => {
+			weapon.addFireRatePercent(0.35);
+			weapon.addMagSizePercent(0.5);
+		},
+	},
+	{
+		id: "combat_fast_hands",
+		title: "Быстрая перезарядка",
+		description: `-${RELOAD_SUB} с ко времени перезарядки`,
+		category: "combat",
+		rarity: "common",
+		maxStacks: 2,
+		apply: ({ weapon }) => {
+			weapon.reduceReloadTimePercent(0.25);
+		},
+	},
+	{
+		id: "defense_medkit",
+		title: "Аптечка",
+		description: "+2 HP (при полном: +1 макс. HP, до 7)",
+		category: "defense",
+		rarity: "common",
+		apply: ({ player }) => {
+			player.applyMedkit(2, 7);
+		},
+	},
+	{
+		id: "utility_flashlight",
+		title: "Яркий фонарь",
+		description: "Увеличивает зону света вокруг игрока",
+		category: "utility",
+		rarity: "rare",
+		maxStacks: 2,
+		apply: ({ player }) => {
+			player.addLightScalePercent(0.25);
+		},
+	},
+	{
+		id: "special_dash",
+		title: "Рывок",
+		description: "Рывок на Shift с краткой неуязвимостью",
+		category: "mobility",
+		rarity: "legendary",
+		isAbility: true,
+		maxStacks: 1,
+		canOffer: ({ player }) => !player.isDashUnlocked(),
+		apply: ({ player }) => {
+			player.unlockDash();
+		},
+	},
 ];
 
 export class DraftSystem {
@@ -96,6 +143,7 @@ export class DraftSystem {
 	private player: PlayerSystem;
 	private weapon: WeaponSystem;
 	private waves: WaveSystem;
+	private barricades: BarricadesSystem;
 
 	private offeredCards: DraftCardDefinition[] = [];
 	private takenStacks: Map<string, number> = new Map();
@@ -103,22 +151,25 @@ export class DraftSystem {
 	private selectionTimer: number = 0;
 	private lastRealTimestamp: number = 0;
 
-
 	private onAutoSelectCallback?: (index: number) => void;
 	private onOfferChangedCallback?: (cards: DraftCardDefinition[]) => void;
+
+	private isDebugDraft: boolean = false;
 
 	constructor(
 		runtime: IRuntime,
 		gameState: GameState,
 		player: PlayerSystem,
 		weapon: WeaponSystem,
-		waves: WaveSystem
+		waves: WaveSystem,
+		barricades: BarricadesSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.player = player;
 		this.weapon = weapon;
 		this.waves = waves;
+		this.barricades = barricades;
 
 		this.gameState.subscribe(({ current }) => {
 			if (current === "WAVE_DRAFT") {
@@ -137,6 +188,13 @@ export class DraftSystem {
 		this.onOfferChangedCallback?.([]);
 	}
 
+	/** Тестовый вызов драфта без перехода на следующую волну */
+	public openDebugDraft(): void {
+		if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) return;
+		this.isDebugDraft = true;
+		this.gameState.set("WAVE_DRAFT", true);
+	}
+
 	public setOnOfferChanged(callback: (cards: DraftCardDefinition[]) => void): void {
 		this.onOfferChangedCallback = callback;
 	}
@@ -145,17 +203,32 @@ export class DraftSystem {
 		this.onAutoSelectCallback = callback;
 	}
 
-	// --- Геттеры для будущего DraftUi.ts / HudUi.ts ---
-
 	public getOfferedCards(): readonly DraftCardDefinition[] {
 		return this.offeredCards;
+	}
+
+	public getTakenStacks(cardId: string): number {
+		return this.takenStacks.get(cardId) ?? 0;
+	}
+
+	/** Текст счётчика стаков для отображения на карточке */
+	public getStackLabel(card: DraftCardDefinition): string {
+		if (card.isAbility && card.maxStacks === 1) {
+			return "Unlocked";
+		}
+
+		const taken = this.getTakenStacks(card.id);
+		if (card.maxStacks !== undefined) {
+			return `${taken}/${card.maxStacks}`;
+		}
+
+		return `${taken}/∞`;
 	}
 
 	public getTimeLeft(): number {
 		return Math.max(0, this.selectionTimer);
 	}
 
-	/** Выбор карточки по индексу (0, 1 или 2) — вызывается из UI или хоткеев */
 	public selectCardByIndex(index: number): boolean {
 		if (!this.gameState.is("WAVE_DRAFT")) return false;
 
@@ -189,22 +262,24 @@ export class DraftSystem {
 		}
 	}
 
-	// --- Внутренняя логика ---
-
 	private startDraft(): void {
 		this.lastRealTimestamp = performance.now();
 		this.selectionTimer = Config.Draft.SelectionTime;
 		this.offeredCards = this.rollCards(Config.Draft.CardsCount);
 
 		if (this.offeredCards.length === 0) {
-			// Если доступных карточек не осталось — сразу переходим в передышку
 			this.waves.completeDraft();
 			return;
 		}
 
 		console.log(
 			"[Draft] Выберите карточку (клавиши 1 / 2 / 3):",
-			this.offeredCards.map((c, i) => `[${i + 1}] ${c.title} (${c.description})`)
+			this.offeredCards.map((c, i) => {
+				const rarity = Config.Draft.Rarities[c.rarity].label;
+				const category = Config.Draft.Categories[c.category].label;
+				const stacks = this.getStackLabel(c);
+				return `[${i + 1}] ${c.title} (${rarity} | ${category} | ${stacks}) — ${c.description}`;
+			})
 		);
 
 		this.onOfferChangedCallback?.(this.offeredCards);
@@ -220,7 +295,13 @@ export class DraftSystem {
 		console.log(`[Draft] Применена карточка: "${card.title}"`);
 
 		this.clearOffer();
-		this.waves.completeDraft();
+
+		if (this.isDebugDraft) {
+			this.isDebugDraft = false;
+			this.gameState.set("WAVE_COMBAT");
+		} else {
+			this.waves.completeDraft();
+		}
 	}
 
 	private clearOffer(): void {
@@ -229,11 +310,9 @@ export class DraftSystem {
 		this.onOfferChangedCallback?.([]);
 	}
 
-	/** Взвешенный рандом без повторов в рамках одного драфта */
 	private rollCards(count: number): DraftCardDefinition[] {
 		const ctx = this.createContext();
 
-		// 1. Фильтруем доступный пул с учётом maxStacks и canOffer
 		const pool = DRAFT_CARDS_CATALOG.filter((card) => {
 			if (card.maxStacks !== undefined) {
 				const taken = this.takenStacks.get(card.id) ?? 0;
@@ -245,7 +324,6 @@ export class DraftSystem {
 			return this.getCardWeight(card) > 0;
 		});
 
-		// 2. Вытягиваем N карточек с учётом весов
 		const picked: DraftCardDefinition[] = [];
 		const remaining = [...pool];
 
@@ -266,7 +344,6 @@ export class DraftSystem {
 			remaining.splice(chosenIdx, 1);
 		}
 
-		// 3. Перемешиваем порядок отображения
 		for (let i = picked.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
 			[picked[i], picked[j]] = [picked[j], picked[i]];
@@ -284,6 +361,7 @@ export class DraftSystem {
 			runtime: this.runtime,
 			player: this.player,
 			weapon: this.weapon,
+			barricades: this.barricades,
 		};
 	}
 }

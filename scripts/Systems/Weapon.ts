@@ -29,6 +29,9 @@ export class WeaponSystem {
 	private currentWeapon: WeaponId = "Pistol";
 	private fireCooldown: number = 0;
 	private fireRateBonus: number = 0;
+	private fireRateMultiplier: number = 1;
+	private damageMultiplier: number = 1;
+	private knockbackMultiplier: number = 1;
 	private busyPulseTime: number = 0;
 
 	// Обойма и перезарядка
@@ -69,6 +72,9 @@ export class WeaponSystem {
 		this.currentWeapon = "Pistol";
 		this.fireCooldown = 0;
 		this.fireRateBonus = 0;
+		this.fireRateMultiplier = 1;
+		this.damageMultiplier = 1;
+		this.knockbackMultiplier = 1;
 		this.busyPulseTime = 0;
 
 		this.magSizeBonus = 0;
@@ -92,6 +98,18 @@ export class WeaponSystem {
 
 	public addFireRate(bonus: number): void {
 		this.fireRateBonus += bonus;
+	}
+
+	public addFireRatePercent(percent: number): void {
+		this.fireRateMultiplier = Math.max(0.2, this.fireRateMultiplier + percent);
+	}
+
+	public addDamagePercent(percent: number): void {
+		this.damageMultiplier = Math.max(0.2, this.damageMultiplier + percent);
+	}
+
+	public addKnockbackPercent(percent: number): void {
+		this.knockbackMultiplier = Math.max(0.2, this.knockbackMultiplier + percent);
 	}
 
 	/** Плоское расширение магазина (+N патронов) */
@@ -243,7 +261,10 @@ export class WeaponSystem {
 
 	private fire(gunSprite: ISpriteInstance): void {
 		const stats = Config.Weapons[this.currentWeapon];
-		const effectiveFireRate = Math.max(0.5, stats.fireRate + this.fireRateBonus);
+		const effectiveFireRate = Math.max(
+			0.5,
+			stats.fireRate * this.fireRateMultiplier + this.fireRateBonus
+		);
 		this.fireCooldown = 1 / effectiveFireRate;
 
 		this.ammo = Math.max(0, this.ammo - 1);
@@ -268,8 +289,8 @@ export class WeaponSystem {
 				instance: bulletInst,
 				vx: Math.cos(angle) * stats.bulletSpeed,
 				vy: Math.sin(angle) * stats.bulletSpeed,
-				damage: stats.damage,
-				knockback: stats.knockback,
+				damage: stats.damage * this.damageMultiplier,
+				knockback: stats.knockback * this.knockbackMultiplier,
 				angle,
 				lifetime: stats.bulletLifetime,
 				destroyed: false,
