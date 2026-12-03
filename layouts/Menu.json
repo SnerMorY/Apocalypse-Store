@@ -7,44 +7,32 @@
 			"subLayers": [],
 			"instances": [
 				{
-					"type": "GameTitle",
+					"type": "Gemini_Generated_Image_43sprt43sprt43sp",
 					"properties": {
-						"text": "Apocalypse Store",
-						"enable-bbcode": true,
-						"font": "Bahnschrift",
-						"size": 32,
-						"line-height": 0,
-						"bold": true,
-						"italic": false,
-						"color": [
-							0,
-							0,
-							0,
-							1
-						],
-						"horizontal-alignment": "center",
-						"vertical-alignment": "center",
-						"wrapping": "word",
-						"text-direction": "ltr",
-						"icon-set": -1,
 						"initially-visible": true,
-						"origin": "top-left",
-						"read-aloud": false
+						"initial-animation": "Default",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
 					},
-					"uid": 21,
-					"sid": 209393391880683,
+					"uid": 56,
+					"sid": 117009076224145,
 					"tags": "",
 					"instanceVariables": {},
 					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 117009076224145,
+						"expanded": true
+					},
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 252,
-						"y": 48,
-						"width": 369,
-						"height": 118,
-						"originX": 0,
-						"originY": 0,
+						"x": 543.4566541991933,
+						"y": 184.29637043680367,
+						"width": 1266.5654522905515,
+						"height": 690.8538830675735,
+						"originX": 0.5,
+						"originY": 0.5,
 						"color": [
 							1,
 							1,
@@ -56,19 +44,57 @@
 					}
 				},
 				{
+					"type": "MenuDimmer",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 57,
+					"sid": 761696986430198,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 761696986430198,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 437,
+						"y": 184,
+						"width": 1278.2739639963258,
+						"height": 775.0549487973517,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							0.8
+						],
+						"angle": 0,
+						"zElevation": 10,
+						"blendMode": "multiply"
+					}
+				},
+				{
 					"type": "MenuStartText",
 					"properties": {
 						"text": "Нажмите, чтобы начать",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 13,
 						"line-height": 0,
 						"bold": false,
 						"italic": false,
 						"color": [
-							0,
-							0,
-							0,
+							1,
+							1,
+							1,
 							1
 						],
 						"horizontal-alignment": "center",
@@ -88,10 +114,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 333,
-						"y": 297,
-						"width": 200,
-						"height": 30,
+						"x": 270,
+						"y": 335,
+						"width": 302.3450869963554,
+						"height": 32.929824958693416,
 						"originX": 0,
 						"originY": 0,
 						"color": [
@@ -101,7 +127,56 @@
 							1
 						],
 						"angle": 0,
-						"zElevation": 0
+						"zElevation": 15
+					}
+				},
+				{
+					"type": "GameTitle",
+					"properties": {
+						"text": "Apocalypse Store",
+						"enable-bbcode": true,
+						"font": "Rubik",
+						"size": 32,
+						"line-height": 0,
+						"bold": true,
+						"italic": false,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"horizontal-alignment": "center",
+						"vertical-alignment": "center",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 21,
+					"sid": 209393391880683,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 154,
+						"y": 26,
+						"width": 555.8328358940782,
+						"height": 116.01812104361524,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 15
 					}
 				}
 			],
