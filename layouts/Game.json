@@ -305,10 +305,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1154.841471139668,
-						"y": -73.26571441224121,
-						"width": 40,
-						"height": 40,
+						"x": 1161.0968914177136,
+						"y": -70.4604953120585,
+						"width": 50,
+						"height": 50,
 						"originX": 0.5,
 						"originY": 0.5,
 						"color": [
@@ -439,8 +439,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1219.2699658545012,
-						"y": -69.29086029919887,
+						"x": 1238.3359146361843,
+						"y": -68.83691606447522,
 						"width": 40,
 						"height": 40,
 						"originX": 0.5,
@@ -1332,6 +1332,53 @@
 					}
 				},
 				{
+					"type": "TiledBackground",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 60,
+					"sid": 924468496648243,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 924468496648243,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 928,
+						"y": -99,
+						"width": 64,
+						"height": 64,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
 					"type": "BarricadePrompt",
 					"properties": {
 						"initially-visible": true,
@@ -1349,8 +1396,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 744,
-						"y": -347,
+						"x": 726.066552256133,
+						"y": -347.426999881649,
 						"width": 49.73266882602995,
 						"height": 49.73266882602995,
 						"originX": 0.5,
@@ -1359,7 +1406,7 @@
 							1,
 							1,
 							1,
-							1
+							0.8
 						],
 						"z": 100,
 						"angle": 0
@@ -1782,9 +1829,9 @@
 				{
 					"type": "DraftCardTitle",
 					"properties": {
-						"text": "DraftCardTitle",
+						"text": "Title",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "ShantellSans-VariableFont_BNCE,INFM,SPAC,wght",
 						"size": 12,
 						"line-height": 0,
 						"bold": true,
@@ -1796,7 +1843,7 @@
 							1
 						],
 						"horizontal-alignment": "center",
-						"vertical-alignment": "top",
+						"vertical-alignment": "center",
 						"wrapping": "word",
 						"text-direction": "ltr",
 						"icon-set": -1,
@@ -1814,9 +1861,9 @@
 					"locked": false,
 					"world": {
 						"x": 65,
-						"y": 124,
+						"y": 134.17423221923448,
 						"width": 126.57948552630793,
-						"height": 39.61800356204252,
+						"height": 15.39800503242678,
 						"originX": 0,
 						"originY": 0,
 						"color": [
@@ -1834,15 +1881,15 @@
 					"properties": {
 						"text": "Description",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "ShantellSans-VariableFont_BNCE,INFM,SPAC,wght",
 						"size": 10,
 						"line-height": 0,
 						"bold": true,
 						"italic": false,
 						"color": [
-							1,
-							1,
-							1,
+							0.6392156862745098,
+							0.6392156862745098,
+							0.6392156862745098,
 							1
 						],
 						"horizontal-alignment": "left",
@@ -1864,9 +1911,250 @@
 					"locked": false,
 					"world": {
 						"x": 62,
-						"y": 176,
+						"y": 159.19164863355252,
 						"width": 129.2069783214417,
-						"height": 108.37074506549577,
+						"height": 125.17909643194325,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "TiledBackground",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 58,
+					"sid": 778360338676732,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 778360338676732,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1139,
+						"y": -284,
+						"width": 100,
+						"height": 100,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "TiledBackground",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 59,
+					"sid": 582830459555075,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 582830459555075,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1314,
+						"y": -195,
+						"width": 100,
+						"height": 100,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "DraftCardCategory",
+					"properties": {
+						"text": "Category",
+						"enable-bbcode": true,
+						"font": "ShantellSans-VariableFont_BNCE,INFM,SPAC,wght",
+						"size": 11,
+						"line-height": 0,
+						"bold": true,
+						"italic": false,
+						"color": [
+							0.7019607843137254,
+							0.7019607843137254,
+							0.7019607843137254,
+							1
+						],
+						"horizontal-alignment": "center",
+						"vertical-alignment": "center",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 61,
+					"sid": 937571436335020,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 63.3634356646175,
+						"y": 107.69442931513977,
+						"width": 126.57948552630793,
+						"height": 16.977581943065985,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "DraftCardRarity",
+					"properties": {
+						"text": "Rarity",
+						"enable-bbcode": true,
+						"font": "ShantellSans-VariableFont_BNCE,INFM,SPAC,wght",
+						"size": 11,
+						"line-height": 0,
+						"bold": true,
+						"italic": false,
+						"color": [
+							0.5607843137254902,
+							0.5607843137254902,
+							0.5607843137254902,
+							1
+						],
+						"horizontal-alignment": "center",
+						"vertical-alignment": "center",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 62,
+					"sid": 535275611408960,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 66.83359573800803,
+						"y": 283.73260704783866,
+						"width": 126.57948552630793,
+						"height": 19.610173974094195,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "DraftCardStacks",
+					"properties": {
+						"text": "0/0",
+						"enable-bbcode": true,
+						"font": "ShantellSans-VariableFont_BNCE,INFM,SPAC,wght",
+						"size": 11,
+						"line-height": 0,
+						"bold": true,
+						"italic": false,
+						"color": [
+							0.5607843137254902,
+							0.5607843137254902,
+							0.5607843137254902,
+							1
+						],
+						"horizontal-alignment": "center",
+						"vertical-alignment": "center",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 63,
+					"sid": 714696886873281,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 78.05226990545538,
+						"y": 303.2641565297241,
+						"width": 106.03594496731657,
+						"height": 19.610173974094195,
 						"originX": 0,
 						"originY": 0,
 						"color": [
@@ -1920,7 +2208,7 @@
 					"properties": {
 						"text": "HP: N/A",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 15,
 						"line-height": 0,
 						"bold": true,
@@ -1970,7 +2258,7 @@
 					"properties": {
 						"text": "Волна: 1/5",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 13,
 						"line-height": 0,
 						"bold": true,
@@ -1999,8 +2287,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 652,
-						"y": 1,
+						"x": 649.3829666880756,
+						"y": 3.2431909692938774,
 						"width": 200,
 						"height": 30,
 						"originX": 0,
@@ -2020,7 +2308,7 @@
 					"properties": {
 						"text": "Зомби: 8",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 13,
 						"line-height": 0,
 						"bold": true,
@@ -2049,8 +2337,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 653,
-						"y": 32,
+						"x": 649.6352135460592,
+						"y": 32.37385945681936,
 						"width": 200,
 						"height": 30,
 						"originX": 0,
@@ -2070,11 +2358,11 @@
 					"properties": {
 						"text": "01:25",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 20,
 						"line-height": 0,
 						"bold": true,
-						"italic": true,
+						"italic": false,
 						"color": [
 							1,
 							1,
@@ -2120,7 +2408,7 @@
 					"properties": {
 						"text": "HudStatusText",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 12,
 						"line-height": 0,
 						"bold": false,
@@ -2170,7 +2458,7 @@
 					"properties": {
 						"text": "12/12",
 						"enable-bbcode": true,
-						"font": "Bahnschrift",
+						"font": "Rubik",
 						"size": 15,
 						"line-height": 0,
 						"bold": true,

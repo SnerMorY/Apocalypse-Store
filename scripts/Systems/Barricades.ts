@@ -42,6 +42,7 @@ export class BarricadesSystem {
 	private promptCurrentOpacity: number = 0;
 	private promptTargetOpacity: number = 0;
 	private repairingId: number | null = null;
+	private repairSpeedMultiplier: number = 1;
 
 	constructor(runtime: IRuntime, gameState: GameState, playerSystem: PlayerSystem) {
 		this.runtime = runtime;
@@ -52,6 +53,7 @@ export class BarricadesSystem {
 	public reset(): void {
 		this.destroyPlanks();
 		this.repairingId = null;
+		this.repairSpeedMultiplier = 1;
 		this.promptCurrentOpacity = 0;
 		this.promptTargetOpacity = 0;
 
@@ -151,6 +153,8 @@ export class BarricadesSystem {
 		return entry.hp <= 0;
 	}
 
+	// --- Методы для карточек (DraftCards.ts) ---
+
 	public addMaxHpBonus(bonusHp: number): void {
 		for (const b of this.barricades) {
 			b.maxHp += bonusHp;
@@ -158,6 +162,14 @@ export class BarricadesSystem {
 				b.hp = Math.min(b.maxHp, b.hp + bonusHp);
 			}
 		}
+	}
+
+	public addRepairSpeedPercent(percent: number): void {
+		this.repairSpeedMultiplier = Math.max(0.2, this.repairSpeedMultiplier + percent);
+	}
+
+	private getEffectiveRepairTime(): number {
+		return Config.Barricades.RepairTimePerPlank / this.repairSpeedMultiplier;
 	}
 
 	// --- Ремонт игроком и подсказка [E] ---
@@ -184,7 +196,7 @@ export class BarricadesSystem {
 
 		if (!isHoldingRepair) {
 			this.cancelRepair();
-			this.promptTargetOpacity = 1;
+			this.promptTargetOpacity = 0.8;
 			return;
 		}
 
@@ -200,8 +212,9 @@ export class BarricadesSystem {
 		}
 		this.repairingId = target.id;
 
+		const repairTime = this.getEffectiveRepairTime();
 		target.repairElapsed += dt;
-		const progress = clamp(target.repairElapsed / cfg.RepairTimePerPlank, 0, 1);
+		const progress = clamp(target.repairElapsed / repairTime, 0, 1);
 
 		// Ритмичные «удары молотком» по призраку доски на 33% и 66%
 		const hammerStep = Math.floor(progress * 3);
@@ -216,7 +229,7 @@ export class BarricadesSystem {
 			}
 		}
 
-		if (target.repairElapsed >= cfg.RepairTimePerPlank) {
+		if (target.repairElapsed >= repairTime) {
 			target.repairElapsed = 0;
 			target.lastHammerStep = 0;
 
@@ -326,7 +339,7 @@ export class BarricadesSystem {
 		const cfg = Config.Barricades;
 		const visibleCount = this.getVisiblePlanksCount(entry);
 		const isBeingRepaired = this.repairingId === entry.id && entry.repairElapsed > 0;
-		const repairProgress = clamp(entry.repairElapsed / cfg.RepairTimePerPlank, 0, 1);
+		const repairProgress = clamp(entry.repairElapsed / this.getEffectiveRepairTime(), 0, 1);
 
 		let shakeX = 0;
 		let shakeY = 0;

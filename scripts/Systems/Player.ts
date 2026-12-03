@@ -24,10 +24,16 @@ export class PlayerSystem {
 	private velY: number = 0;
 
 	// Состояние рывка (Dash)
+	private dashUnlocked: boolean = false;
 	private dashTimer: number = 0;
 	private dashCooldownTimer: number = 0;
 	private dashDirX: number = 0;
 	private dashDirY: number = 0;
+
+	// Свет вокруг игрока (AmbientLight)
+	private lightBaseWidth: number = 0;
+	private lightBaseHeight: number = 0;
+	private lightScaleMultiplier: number = 1;
 
 	// Неуязвимость после урона
 	private invulnTimer: number = 0;
@@ -50,12 +56,24 @@ export class PlayerSystem {
 
 		this.velX = 0;
 		this.velY = 0;
+		this.dashUnlocked = false;
 		this.dashTimer = 0;
 		this.dashCooldownTimer = 0;
 		this.invulnTimer = 0;
 		this.shakeTimer = 0;
 		this.shakeDuration = 0;
 		this.shakeMagnitude = 0;
+
+		this.lightScaleMultiplier = 1;
+		const light = this.runtime.objects.AmbientLight.getFirstInstance();
+		if (light) {
+			if (this.lightBaseWidth <= 0 || this.lightBaseHeight <= 0) {
+				this.lightBaseWidth = light.width;
+				this.lightBaseHeight = light.height;
+			}
+			light.width = this.lightBaseWidth;
+			light.height = this.lightBaseHeight;
+		}
 
 		const hitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
 		const camera = this.runtime.objects.Camera.getFirstInstance();
@@ -117,6 +135,36 @@ export class PlayerSystem {
 	public addMaxHp(amount: number, healAmount: number = amount): void {
 		this.maxHp += amount;
 		this.hp = Math.min(this.maxHp, this.hp + healAmount);
+	}
+
+	/** Лечит +healAmount; если HP уже полное — повышает максимум на +1 (до maxHpCap) */
+	public applyMedkit(healAmount: number, maxHpCap: number = 7): void {
+		if (this.hp >= this.maxHp) {
+			if (this.maxHp < maxHpCap) {
+				this.maxHp += 1;
+				this.hp = this.maxHp;
+			}
+		} else {
+			this.heal(healAmount);
+		}
+	}
+
+	public unlockDash(): void {
+		this.dashUnlocked = true;
+	}
+
+	public isDashUnlocked(): boolean {
+		return this.dashUnlocked;
+	}
+
+	/** Увеличивает радиус AmbientLight на percent (например, 0.25 = +25% к базе) */
+	public addLightScalePercent(percent: number): void {
+		this.lightScaleMultiplier += percent;
+		const light = this.runtime.objects.AmbientLight.getFirstInstance();
+		if (light && this.lightBaseWidth > 0 && this.lightBaseHeight > 0) {
+			light.width = this.lightBaseWidth * this.lightScaleMultiplier;
+			light.height = this.lightBaseHeight * this.lightScaleMultiplier;
+		}
 	}
 
 	public getHp(): number {
@@ -186,6 +234,8 @@ export class PlayerSystem {
 
 	/** Запуск рывка на LeftShift: по направлению движения или к курсору */
 	private tryStartDash(hitbox: IWorldInstance, inputX: number, inputY: number): void {
+		if (!this.dashUnlocked) return;
+
 		const kb = this.runtime.keyboard;
 		if (!kb || !kb.isKeyDown(Config.Controls.Dash)) return;
 		if (this.dashTimer > 0 || this.dashCooldownTimer > 0) return;

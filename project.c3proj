@@ -93,7 +93,10 @@
 	],
 	"uniqueId": "b2r0k5943tj",
 	"objectTypes": {
-		"items": [],
+		"items": [
+			"Gemini_Generated_Image_43sprt43sprt43sp",
+			"TiledBackground"
+		],
 		"subfolders": [
 			{
 				"items": [
@@ -139,7 +142,9 @@
 					{
 						"items": [
 							"GameTitle",
-							"MenuStartText"
+							"MenuStartText",
+							"MenuBackground",
+							"MenuDimmer"
 						],
 						"subfolders": [],
 						"name": "Menu"
@@ -151,7 +156,10 @@
 							"DraftCardDesc",
 							"DraftCardTitle",
 							"DraftTimerBg",
-							"DraftTimerFill"
+							"DraftTimerFill",
+							"DraftCardCategory",
+							"DraftCardRarity",
+							"DraftCardStacks"
 						],
 						"subfolders": [],
 						"name": "Draft"
@@ -447,7 +455,24 @@
 			"subfolders": []
 		},
 		"font": {
-			"items": [],
+			"items": [
+				{
+					"name": "PixelifySans-VariableFont_wght.ttf",
+					"type": "application/font-sfnt",
+					"sid": 545628697088152,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "ShantellSans-VariableFont_BNCE,INFM,SPAC,wght.ttf",
+					"type": "application/font-sfnt",
+					"sid": 499707257619246,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"icon": {
