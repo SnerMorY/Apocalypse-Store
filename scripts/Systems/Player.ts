@@ -2,6 +2,17 @@ import { Config } from "../Core/Config.ts";
 import { GameState } from "../Core/GameState.ts";
 import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.ts";
 
+interface DustParticle {
+	instance: IWorldInstance;
+	vx: number;
+	vy: number;
+	life: number;
+	maxLife: number;
+	startOpacity: number;
+	startSize: number;
+	endSize: number;
+}
+
 function clamp(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(max, value));
 }
@@ -35,6 +46,14 @@ export class PlayerSystem {
 	private lightBaseHeight: number = 0;
 	private lightScaleMultiplier: number = 1;
 
+	// Сочность движения (покачивание и пыль)
+	private spriteBaseWidth: number = 0;
+	private spriteBaseHeight: number = 0;
+	private walkPhase: number = 0;
+	private bobIntensity: number = 0;
+	private dustSpawnTimer: number = 0;
+	private dustParticles: DustParticle[] = [];
+
 	// Неуязвимость после урона
 	private invulnTimer: number = 0;
 
@@ -63,6 +82,21 @@ export class PlayerSystem {
 		this.shakeTimer = 0;
 		this.shakeDuration = 0;
 		this.shakeMagnitude = 0;
+
+		this.walkPhase = 0;
+		this.bobIntensity = 0;
+		this.dustSpawnTimer = 0;
+		this.clearDust();
+
+		const sprite = this.runtime.objects.PlayerSprite.getFirstInstance();
+		if (sprite) {
+			if (this.spriteBaseWidth <= 0 || this.spriteBaseHeight <= 0) {
+				this.spriteBaseWidth = sprite.width;
+				this.spriteBaseHeight = sprite.height;
+			}
+			sprite.width = this.spriteBaseWidth;
+			sprite.height = this.spriteBaseHeight;
+		}
 
 		this.lightScaleMultiplier = 1;
 		const light = this.runtime.objects.AmbientLight.getFirstInstance();
@@ -95,6 +129,13 @@ export class PlayerSystem {
 		this.shakeMagnitude = magnitude;
 		this.shakeDuration = duration;
 		this.shakeTimer = duration;
+	}
+
+	/** Лёгкий импульс отдачи при выстреле */
+	public applyRecoil(shotAngle: number, force: number): void {
+		if (this.dashTimer > 0) return;
+		this.velX -= Math.cos(shotAngle) * force;
+		this.velY -= Math.sin(shotAngle) * force;
 	}
 
 	/** Нанесение урона игроку */
@@ -198,7 +239,8 @@ export class PlayerSystem {
 			this.velY = 0;
 		}
 
-		this.updateVisuals(hitbox, sprite);
+		this.updateVisuals(hitbox, sprite, dt);
+		this.updateDust(hitbox, dt);
 
 		if (camera) {
 			this.updateCamera(hitbox, camera, dt);
@@ -295,12 +337,40 @@ export class PlayerSystem {
 		this.velY = vel.y;
 	}
 
-	/** Привязка спрайта, поворот к мыши и визуал рывка/неуязвимости */
-	private updateVisuals(hitbox: IWorldInstance, sprite: ISpriteInstance | null): void {
+	/** Привязка спрайта, поворот к мыши, покачивание при ходьбе и визуал рывка */
+	private updateVisuals(hitbox: IWorldInstance, sprite: ISpriteInstance | null, dt: number): void {
 		if (!sprite) return;
 
+		const currentSpeed = Math.hypot(this.velX, this.velY);
+		const isMoving = currentSpeed > 25 && this.dashTimer <= 0;
+		const speedRatio = clamp(currentSpeed / Math.max(1, this.speed), 0, 1);
+
+		// Плавное включение/затухание подпрыгивания
+		const targetBob = isMoving ? speedRatio : 0;
+		this.bobIntensity = lerp(this.bobIntensity, targetBob, 1 - Math.exp(-14 * dt));
+
+		if (isMoving) {
+			this.walkPhase += dt * (11 + speedRatio * 5);
+		}
+
+		const bounce = Math.abs(Math.sin(this.walkPhase));
+		const bobOffsetY = -bounce * 4 * this.bobIntensity;
+
 		sprite.x = hitbox.x;
-		sprite.y = hitbox.y;
+		sprite.y = hitbox.y + bobOffsetY;
+
+		// Лёгкий squash & stretch
+		if (this.spriteBaseWidth > 0 && this.spriteBaseHeight > 0) {
+			if (this.dashTimer > 0) {
+				sprite.width = this.spriteBaseWidth * 1.15;
+				sprite.height = this.spriteBaseHeight * 0.88;
+			} else {
+				const scaleX = 1 - bounce * 0.05 * this.bobIntensity;
+				const scaleY = 1 + bounce * 0.07 * this.bobIntensity;
+				sprite.width = this.spriteBaseWidth * scaleX;
+				sprite.height = this.spriteBaseHeight * scaleY;
+			}
+		}
 
 		const mouse = this.runtime.mouse;
 		if (mouse) {
@@ -316,6 +386,87 @@ export class PlayerSystem {
 		} else {
 			sprite.opacity = 1;
 		}
+	}
+
+	/** Спавн и анимация облачков пыли под ногами */
+	private updateDust(hitbox: IWorldInstance, dt: number): void {
+		const currentSpeed = Math.hypot(this.velX, this.velY);
+		const isDashing = this.dashTimer > 0;
+
+		if (isDashing || currentSpeed > 45) {
+			this.dustSpawnTimer -= dt;
+			if (this.dustSpawnTimer <= 0) {
+				this.spawnDust(hitbox, isDashing);
+				this.dustSpawnTimer = isDashing ? 0.035 : 0.14;
+			}
+		} else {
+			this.dustSpawnTimer = 0;
+		}
+
+		for (let i = this.dustParticles.length - 1; i >= 0; i--) {
+			const p = this.dustParticles[i];
+			p.life -= dt;
+
+			if (p.life <= 0) {
+				try { p.instance.destroy(); } catch {}
+				this.dustParticles.splice(i, 1);
+				continue;
+			}
+
+			const t = 1 - p.life / p.maxLife;
+			p.instance.x += p.vx * dt;
+			p.instance.y += p.vy * dt;
+
+			const size = lerp(p.startSize, p.endSize, t);
+			p.instance.width = size;
+			p.instance.height = size;
+			p.instance.opacity = p.startOpacity * (1 - t);
+		}
+	}
+
+	private spawnDust(hitbox: IWorldInstance, isDash: boolean): void {
+		const map = this.runtime.objects as unknown as Record<
+			string,
+			{ createInstance?: (layer: string, x: number, y: number) => IWorldInstance } | undefined
+		>;
+		const dustClass = map["PlayerDust"];
+		if (!dustClass || typeof dustClass.createInstance !== "function") return;
+
+		const jitterX = (Math.random() - 0.5) * 10;
+		const jitterY = (Math.random() - 0.5) * 6;
+		const inst = dustClass.createInstance(
+			Config.Layers.Main,
+			hitbox.x + jitterX,
+			hitbox.y + 8 + jitterY
+		);
+
+		const startSize = isDash ? 12 + Math.random() * 6 : 7 + Math.random() * 4;
+		const endSize = startSize * 1.7;
+		const startOpacity = isDash ? 0.55 : 0.35;
+		const maxLife = isDash ? 0.38 : 0.3;
+
+		inst.width = startSize;
+		inst.height = startSize;
+		inst.opacity = startOpacity;
+		inst.angle = Math.random() * Math.PI * 2;
+
+		this.dustParticles.push({
+			instance: inst,
+			vx: -this.velX * 0.12 + (Math.random() - 0.5) * 18,
+			vy: -this.velY * 0.12 + (Math.random() - 0.5) * 18,
+			life: maxLife,
+			maxLife,
+			startOpacity,
+			startSize,
+			endSize,
+		});
+	}
+
+	private clearDust(): void {
+		for (const p of this.dustParticles) {
+			try { p.instance.destroy(); } catch {}
+		}
+		this.dustParticles = [];
 	}
 
 	/** Плавная камера со смещением в сторону курсора и тряской */

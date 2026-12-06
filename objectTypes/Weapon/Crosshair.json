@@ -1,0 +1,68 @@
+{
+	"name": "Crosshair",
+	"plugin-id": "Sprite",
+	"sid": 628661231548054,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 24,
+						"height": 24,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 6475174,
+						"collisionPoly": {
+							"points": [
+								0.5302325581395348,
+								0.011627906976744186,
+								0.7627906976744186,
+								0.2,
+								0.8,
+								0.2372093023255814,
+								0.9883720930232558,
+								0.5302325581395348,
+								0.8,
+								0.7627906976744186,
+								0.7627906976744186,
+								0.8,
+								0.4697674418604651,
+								0.9883720930232558,
+								0.2372093023255814,
+								0.8,
+								0.2,
+								0.7627906976744186,
+								0.011627906976744186,
+								0.4697674418604651,
+								0.2,
+								0.2372093023255814,
+								0.2372093023255814,
+								0.2
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 356782794832879,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

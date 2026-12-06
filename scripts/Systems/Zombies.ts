@@ -31,6 +31,8 @@ interface ZombieEntity {
 	id: number;
 	type: ZombieTypeId;
 	instance: ISpriteInstance;
+	baseWidth: number;
+	baseHeight: number;
 	hp: number;
 	speed: number;
 	damage: number;
@@ -135,6 +137,8 @@ export class ZombieSystem {
 			id,
 			type,
 			instance,
+			baseWidth: instance.width,
+			baseHeight: instance.height,
 			hp: stats.hp,
 			speed: stats.speed,
 			damage: stats.damage,
@@ -370,9 +374,22 @@ export class ZombieSystem {
 
 		if (entity.hitFlashTimer > 0) {
 			entity.hitFlashTimer = Math.max(0, entity.hitFlashTimer - dt);
-			z.opacity = 0.45;
+			const flashRatio =
+				Config.ZombieMotion.HitFlashDuration > 0
+					? entity.hitFlashTimer / Config.ZombieMotion.HitFlashDuration
+					: 0;
+
+			z.colorRgb = [1, 0.3, 0.3];
+			z.opacity = 0.85;
+
+			// Лёгкое сжатие/импульс при попадании
+			z.width = entity.baseWidth * (1 - flashRatio * 0.12);
+			z.height = entity.baseHeight * (1 + flashRatio * 0.14);
 		} else {
+			z.colorRgb = [1, 1, 1];
 			z.opacity = 1;
+			z.width = entity.baseWidth;
+			z.height = entity.baseHeight;
 		}
 	}
 

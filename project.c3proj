@@ -1,6 +1,6 @@
 {
 	"projectFormatVersion": 1,
-	"savedWithRelease": 50604,
+	"savedWithRelease": 46602,
 	"name": "Apocalypse Store - Refactored",
 	"runtime": "c3",
 	"useWorker": "auto",
@@ -9,100 +9,98 @@
 		{
 			"type": "plugin",
 			"id": "Keyboard",
-			"name": "Клавиатура",
+			"name": "Keyboard",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Mouse",
-			"name": "Мышь",
+			"name": "Mouse",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Particles",
-			"name": "Частицы",
+			"name": "Particles",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Sprite",
-			"name": "Спрайт",
+			"name": "Sprite",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "Text",
-			"name": "Текст",
+			"name": "Text",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "plugin",
 			"id": "TiledBg",
-			"name": "Тайловый фон",
+			"name": "Tiled Background",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "Bullet",
-			"name": "Пуля",
+			"name": "Bullet",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "Pathfinding",
-			"name": "Поиск пути",
+			"name": "Pathfinding",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "bound",
-			"name": "[Bound to]",
+			"name": "Bound to layout",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "destroy",
-			"name": "[Destroy outside]",
+			"name": "Destroy outside layout",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "scrollto",
-			"name": "Следить за",
+			"name": "Scroll To",
 			"author": "Scirra",
 			"bundled": false
 		},
 		{
 			"type": "behavior",
 			"id": "solid",
-			"name": "Твёрдый",
+			"name": "Solid",
 			"author": "Scirra",
 			"bundled": false
 		}
 	],
 	"uniqueId": "b2r0k5943tj",
 	"objectTypes": {
-		"items": [
-			"Gemini_Generated_Image_43sprt43sprt43sp",
-			"TiledBackground"
-		],
+		"items": [],
 		"subfolders": [
 			{
 				"items": [
 					"PlayerHitbox",
 					"PlayerSprite",
-					"Camera"
+					"Camera",
+					"PlayerDust"
 				],
 				"subfolders": [
 					{
@@ -119,7 +117,10 @@
 			{
 				"items": [
 					"Bullet",
-					"Pistol"
+					"Pistol",
+					"Crosshair",
+					"MuzzleFlash",
+					"ShellCasing"
 				],
 				"subfolders": [],
 				"name": "Weapon"
@@ -143,8 +144,8 @@
 						"items": [
 							"GameTitle",
 							"MenuStartText",
-							"MenuBackground",
-							"MenuDimmer"
+							"MenuDimmer",
+							"MenuBackground"
 						],
 						"subfolders": [],
 						"name": "Menu"
@@ -558,10 +559,6 @@
 		],
 		"subfolders": []
 	},
-	"models3d": {
-		"items": [],
-		"subfolders": []
-	},
 	"properties": {
 		"description": "",
 		"version": "1.0.0.0",
@@ -570,8 +567,8 @@
 		"authorEmail": "",
 		"authorWebsite": "",
 		"appId": "",
-		"saveLLMContextFile": true,
 		"pixelRounding": false,
+		"zAxisScale": "regular",
 		"fov": 0.7853981633974483,
 		"useLoaderLayout": false,
 		"fullscreenMode": "letterbox-scale",
@@ -601,7 +598,6 @@
 		"multitexturing": "auto",
 		"gpuPreference": "high-performance",
 		"framerateMode": "vsync",
-		"fixedFramerate": 30,
 		"sampling": "nearest",
 		"downscaling": "medium",
 		"renderingMode": "auto",
@@ -612,7 +608,6 @@
 		"loaderStyle": "splash",
 		"preloadSounds": true,
 		"uidAllocationMode": "increment",
-		"zAxisScale": "regular",
 		"cordovaiOSScheme": "app",
 		"cordovaAndroidScheme": "https",
 		"exportFileStructure": "folders",
