@@ -1,7 +1,7 @@
 {
-	"name": "Gemini_Generated_Image_43sprt43sprt43sp",
+	"name": "MuzzleFlash",
 	"plugin-id": "Sprite",
-	"sid": 546840462498247,
+	"sid": 171820599999030,
 	"isGlobal": false,
 	"editorNewInstanceIsReplica": true,
 	"instanceVariables": [],
@@ -12,22 +12,22 @@
 			{
 				"frames": [
 					{
-						"width": 2816,
-						"height": 1536,
-						"originX": 0.5,
+						"width": 16,
+						"height": 12,
+						"originX": 0,
 						"originY": 0.5,
 						"originalSource": "",
 						"exportFormat": "lossless",
 						"exportQuality": 0.8,
-						"fileType": "image/jpeg",
-						"imageSpriteId": 5649522,
+						"fileType": "image/png",
+						"imageSpriteId": 9172909,
 						"useCollisionPoly": true,
 						"duration": 1,
 						"tag": ""
 					}
 				],
-				"sid": 683260504472596,
-				"name": "Default",
+				"sid": 962618806229794,
+				"name": "Animation 1",
 				"isLooping": false,
 				"isPingPong": false,
 				"repeatCount": 1,

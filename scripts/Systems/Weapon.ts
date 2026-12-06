@@ -19,6 +19,23 @@ interface ActiveBullet {
 	destroyed: boolean;
 }
 
+interface ShellParticle {
+	instance: IWorldInstance;
+	vx: number;
+	vy: number;
+	rotSpeed: number;
+	life: number;
+	maxLife: number;
+}
+
+function clamp(value: number, min: number, max: number): number {
+	return Math.max(min, Math.min(max, value));
+}
+
+function lerp(start: number, end: number, t: number): number {
+	return start + (end - start) * clamp(t, 0, 1);
+}
+
 export class WeaponSystem {
 	private runtime: IRuntime;
 	private gameState: GameState;
@@ -36,14 +53,27 @@ export class WeaponSystem {
 
 	// Обойма и перезарядка
 	private ammo: number = Config.Weapons.Pistol.magSize;
-	private magSizeBonus: number = 0;      // плоский бонус (+N патронов)
-	private magSizeMultiplier: number = 1; // процентный бонус (например, 1.5 = +50%)
+	private magSizeBonus: number = 0;
+	private magSizeMultiplier: number = 1;
 	private reloadTimeMultiplier: number = 1;
 	private reloadTimer: number = 0;
 	private reloadDuration: number = 0;
 
+	// Геймфил: отдача ствола, вспышка, гильзы, прицел
+	private recoilOffset: number = 0;
+	private muzzleFlashInst: IWorldInstance | null = null;
+	private muzzleFlashTimer: number = 0;
+	private muzzleFlashDuration: number = 0.065;
+	private muzzleFlashBaseW: number = 0;
+	private muzzleFlashBaseH: number = 0;
+	private shells: ShellParticle[] = [];
+
+	private crosshairBaseWidth: number = 0;
+	private crosshairBaseHeight: number = 0;
+	private crosshairScale: number = 1;
+	private isCustomCursorActive: boolean = false;
+
 	private bullets: ActiveBullet[] = [];
-	private waitMouseRelease: boolean = false;
 
 	constructor(
 		runtime: IRuntime,
@@ -58,23 +88,17 @@ export class WeaponSystem {
 		this.zombieSystem = zombieSystem;
 		this.barricadesSystem = barricadesSystem;
 
-		// Сбрасываем активную перезарядку при выходе из боя/передышки (например, на драфте)
-		this.gameState.subscribe(({ previous, current }) => {
+		this.gameState.subscribe(({ current }) => {
 			if (current !== "WAVE_COMBAT" && current !== "WAVE_PREP") {
 				this.cancelReload();
-			}
-			if (
-				(current === "WAVE_COMBAT" || current === "WAVE_PREP") &&
-				(previous === "PAUSED" || previous === "MENU" || previous === "INIT")
-			) {
-				this.waitMouseRelease = true;
+				this.setSystemCursorVisible(true);
 			}
 		});
 
 		this.bindReloadInput();
 	}
 
-	/** Сброс оружия, обоймы и пуль при старте забега (INIT) */
+	/** Сброс оружия, обоймы, пуль и эффектов при старте забега (INIT) */
 	public reset(): void {
 		this.currentWeapon = "Pistol";
 		this.fireCooldown = 0;
@@ -83,6 +107,21 @@ export class WeaponSystem {
 		this.damageMultiplier = 1;
 		this.knockbackMultiplier = 1;
 		this.busyPulseTime = 0;
+
+		this.recoilOffset = 0;
+		this.clearMuzzleFlash();
+		this.clearShells();
+
+		this.crosshairScale = 1;
+		const crosshair = this.getFirstObject("Crosshair");
+		if (crosshair) {
+			if (this.crosshairBaseWidth <= 0 || this.crosshairBaseHeight <= 0) {
+				this.crosshairBaseWidth = crosshair.width;
+				this.crosshairBaseHeight = crosshair.height;
+			}
+			crosshair.width = this.crosshairBaseWidth;
+			crosshair.height = this.crosshairBaseHeight;
+		}
 
 		this.magSizeBonus = 0;
 		this.magSizeMultiplier = 1;
@@ -93,7 +132,6 @@ export class WeaponSystem {
 		this.clearAllBullets();
 	}
 
-	/** Смена оружия */
 	public setWeapon(weaponId: WeaponId): void {
 		this.currentWeapon = weaponId;
 		this.fireCooldown = 0;
@@ -119,13 +157,11 @@ export class WeaponSystem {
 		this.knockbackMultiplier = Math.max(0.2, this.knockbackMultiplier + percent);
 	}
 
-	/** Плоское расширение магазина (+N патронов) */
 	public addMagSizeBonus(amount: number): void {
 		this.magSizeBonus += amount;
 		this.ammo = Math.min(this.getMaxAmmo(), this.ammo + amount);
 	}
 
-	/** Процентное расширение магазина (например, 0.5 = +50% к базе) */
 	public addMagSizePercent(percent: number): void {
 		const prevMax = this.getMaxAmmo();
 		this.magSizeMultiplier = Math.max(0.2, this.magSizeMultiplier + percent);
@@ -133,7 +169,6 @@ export class WeaponSystem {
 		this.ammo = Math.min(this.getMaxAmmo(), this.ammo + diff);
 	}
 
-	/** Ускорение перезарядки (например, 0.25 сокращает время на 25% от базы) */
 	public reduceReloadTimePercent(percent: number): void {
 		this.reloadTimeMultiplier = Math.max(0.25, this.reloadTimeMultiplier - percent);
 	}
@@ -159,6 +194,9 @@ export class WeaponSystem {
 	}
 
 	public update(dt: number): void {
+		const availability = this.getAvailabilityState();
+		this.updateCrosshair(availability, dt);
+
 		if (this.gameState.is("PAUSED")) return;
 
 		if (this.fireCooldown > 0) {
@@ -171,18 +209,18 @@ export class WeaponSystem {
 		const gunSprite = this.runtime.objects.Pistol.getFirstInstance();
 
 		if (playerSprite && gunSprite) {
-			const availability = this.getAvailabilityState();
 			this.updateGunVisual(playerSprite, gunSprite, availability, dt);
 			this.handleShooting(gunSprite, availability);
 		}
 
+		this.updateMuzzleFlash(gunSprite, dt);
+		this.updateShells(dt);
 		this.updateBullets(dt);
 	}
 
 	private bindReloadInput(): void {
 		this.runtime.addEventListener("keydown", (e) => {
 			if (e.code !== Config.Controls.Reload) return;
-			// Срабатывает только в бою/передышке, не мешает удержанию R на GAME_OVER
 			if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) return;
 			this.startReload();
 		});
@@ -215,12 +253,6 @@ export class WeaponSystem {
 	}
 
 	private getAvailabilityState(): WeaponAvailability {
-		if (this.gameState.is("PAUSED")) {
-			return this.gameState.previous === "WAVE_COMBAT" || this.gameState.previous === "WAVE_PREP"
-				? "busy"
-				: "hidden";
-		}
-
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) {
 			return "hidden";
 		}
@@ -238,9 +270,13 @@ export class WeaponSystem {
 		availability: WeaponAvailability,
 		dt: number
 	): void {
-		gunSprite.x = playerSprite.getImagePointX(1);
-		gunSprite.y = playerSprite.getImagePointY(1);
-		gunSprite.angle = playerSprite.angle;
+		// Плавный возврат ствола после отдачи
+		this.recoilOffset = lerp(this.recoilOffset, 0, 1 - Math.exp(-22 * dt));
+
+		const angle = playerSprite.angle;
+		gunSprite.x = playerSprite.getImagePointX(1) - Math.cos(angle) * this.recoilOffset;
+		gunSprite.y = playerSprite.getImagePointY(1) - Math.sin(angle) * this.recoilOffset;
+		gunSprite.angle = angle;
 
 		if (availability === "hidden") {
 			gunSprite.isVisible = false;
@@ -260,15 +296,11 @@ export class WeaponSystem {
 	}
 
 	private handleShooting(gunSprite: ISpriteInstance, availability: WeaponAvailability): void {
-		const mouse = this.runtime.mouse;
-		if (!mouse || !mouse.isMouseButtonDown(0)) {
-			this.waitMouseRelease = false;
-			return;
-		}
-
-		if (this.waitMouseRelease) return;
 		if (availability !== "ready") return;
 		if (this.fireCooldown > 0) return;
+
+		const mouse = this.runtime.mouse;
+		if (!mouse || !mouse.isMouseButtonDown(0)) return;
 
 		if (this.ammo <= 0) {
 			this.startReload();
@@ -322,16 +354,204 @@ export class WeaponSystem {
 			this.bullets.push(bulletData);
 		}
 
+		// Отдача оружия, микро-отдача игрока, вспышка, гильза, импульс прицела
+		const isShotgun = this.currentWeapon === "Shotgun";
+		this.recoilOffset = isShotgun ? 8 : 5;
+		this.crosshairScale = isShotgun ? 1.45 : 1.25;
+		this.playerSystem.applyRecoil(baseAngle, isShotgun ? 95 : 35);
+		this.spawnMuzzleFlash(spawnX, spawnY, baseAngle);
+		this.spawnShell(gunSprite.x, gunSprite.y, baseAngle);
+
 		this.playerSystem.shakeCamera(
 			Config.CameraShake.Shoot.magnitude,
 			Config.CameraShake.Shoot.duration
 		);
 
-		// Автоперезарядка сразу после последнего патрона
 		if (this.ammo <= 0) {
 			this.startReload();
 		}
 	}
+
+	// --- Вспышка выстрела ---
+
+	// --- Вспышка выстрела ---
+
+	private spawnMuzzleFlash(x: number, y: number, angle: number): void {
+		this.clearMuzzleFlash();
+		const cls = this.getObjectClass("MuzzleFlash");
+		if (!cls || typeof cls.createInstance !== "function") return;
+
+		const inst = cls.createInstance(Config.Layers.Main, x, y);
+		const isShotgun = this.currentWeapon === "Shotgun";
+		const scale = (isShotgun ? 1.25 : 0.9) + Math.random() * 0.25;
+
+		// Режим свечения поверх тёмной сцены
+		(inst as unknown as { blendMode?: string }).blendMode = "additive";
+
+		this.muzzleFlashBaseW = inst.width * scale;
+		// Случайное отзеркаливание по вертикали, чтобы вспышки не были одинаковыми
+		this.muzzleFlashBaseH = inst.height * scale * (Math.random() > 0.5 ? 1 : -1);
+
+		inst.width = this.muzzleFlashBaseW * 0.7;
+		inst.height = this.muzzleFlashBaseH * 0.7;
+		inst.angle = angle + (Math.random() - 0.5) * 0.22;
+		inst.opacity = 0.95;
+		inst.colorRgb = [1, 0.96, 0.75];
+
+		this.muzzleFlashInst = inst;
+		this.muzzleFlashDuration = isShotgun ? 0.08 : 0.06;
+		this.muzzleFlashTimer = this.muzzleFlashDuration;
+	}
+
+	private updateMuzzleFlash(gunSprite: ISpriteInstance | null, dt: number): void {
+		if (!this.muzzleFlashInst) return;
+
+		this.muzzleFlashTimer -= dt;
+		if (this.muzzleFlashTimer <= 0) {
+			this.clearMuzzleFlash();
+			return;
+		}
+
+		// t: 0 (момент выстрела) -> 1 (конец вспышки)
+		const t = 1 - this.muzzleFlashTimer / this.muzzleFlashDuration;
+
+		// Быстрый «выстрел» размера в первые 25%, затем плавное сжатие
+		const scaleFactor = t < 0.25 ? lerp(0.7, 1.15, t / 0.25) : lerp(1.15, 0.35, (t - 0.25) / 0.75);
+		this.muzzleFlashInst.width = this.muzzleFlashBaseW * scaleFactor;
+		this.muzzleFlashInst.height = this.muzzleFlashBaseH * scaleFactor;
+
+		// Плавное затухание и уход из бело-жёлтого в тёплый оранжевый
+		this.muzzleFlashInst.opacity = (1 - t) * (1 - t) * 0.95;
+		this.muzzleFlashInst.colorRgb = [1, lerp(0.96, 0.45, t), lerp(0.75, 0.1, t)];
+
+		if (gunSprite) {
+			this.muzzleFlashInst.x = gunSprite.getImagePointX(1);
+			this.muzzleFlashInst.y = gunSprite.getImagePointY(1);
+			this.muzzleFlashInst.angle = gunSprite.angle;
+		}
+	}
+
+	// --- Вылетающие гильзы ---
+
+	private clearMuzzleFlash(): void {
+		if (this.muzzleFlashInst) {
+			try { this.muzzleFlashInst.destroy(); } catch {}
+			this.muzzleFlashInst = null;
+		}
+		this.muzzleFlashTimer = 0;
+	}
+
+	// --- Вылетающие гильзы ---
+
+	private spawnShell(x: number, y: number, gunAngle: number): void {
+		const cls = this.getObjectClass("ShellCasing");
+		if (!cls || typeof cls.createInstance !== "function") return;
+
+		// Случайная сторона вылета: влево (-1) или вправо (+1)
+		const side = Math.random() > 0.5 ? 1 : -1;
+		// Широкий разброс угла вылета (вбок и слегка назад/вперёд)
+		const ejectAngle = gunAngle + side * (Math.PI * 0.5 + (Math.random() - 0.35) * 0.9);
+		const speed = 55 + Math.random() * 95;
+		const life = 0.75 + Math.random() * 0.6;
+
+		const inst = cls.createInstance(
+			Config.Layers.Main,
+			x + (Math.random() - 0.5) * 6,
+			y + (Math.random() - 0.5) * 6
+		);
+		inst.angle = Math.random() * Math.PI * 2;
+		inst.opacity = 0.9;
+
+		this.shells.push({
+			instance: inst,
+			vx: Math.cos(ejectAngle) * speed,
+			vy: Math.sin(ejectAngle) * speed,
+			rotSpeed: side * (6 + Math.random() * 14),
+			life,
+			maxLife: life,
+		});
+	}
+
+	private updateShells(dt: number): void {
+		const drag = Math.exp(-5.5 * dt);
+
+		for (let i = this.shells.length - 1; i >= 0; i--) {
+			const s = this.shells[i];
+			s.life -= dt;
+
+			if (s.life <= 0) {
+				try { s.instance.destroy(); } catch {}
+				this.shells.splice(i, 1);
+				continue;
+			}
+
+			s.vx *= drag;
+			s.vy *= drag;
+			s.rotSpeed *= drag;
+
+			s.instance.x += s.vx * dt;
+			s.instance.y += s.vy * dt;
+			s.instance.angle += s.rotSpeed * dt;
+
+			// Плавно исчезает в последние 35% времени жизни
+			const fadeStart = 0.35;
+			s.instance.opacity = s.life < fadeStart ? (s.life / fadeStart) * 0.9 : 0.9;
+		}
+	}
+
+	private clearShells(): void {
+		for (const s of this.shells) {
+			try { s.instance.destroy(); } catch {}
+		}
+		this.shells = [];
+	}
+
+	// --- Динамический прицел ---
+
+	private updateCrosshair(availability: WeaponAvailability, dt: number): void {
+		const crosshair = this.getFirstObject("Crosshair");
+		const shouldShowCustom = Boolean(crosshair) && availability !== "hidden";
+
+		this.setSystemCursorVisible(!shouldShowCustom);
+
+		if (!crosshair) return;
+
+		if (!shouldShowCustom) {
+			crosshair.isVisible = false;
+			return;
+		}
+
+		crosshair.isVisible = true;
+		const mouse = this.runtime.mouse;
+		if (mouse) {
+			const layerName = crosshair.layer.name;
+			crosshair.x = mouse.getMouseX(layerName);
+			crosshair.y = mouse.getMouseY(layerName);
+		}
+
+		const safeDt = dt > 0 ? dt : 0.016;
+		this.crosshairScale = lerp(this.crosshairScale, 1, 1 - Math.exp(-16 * safeDt));
+
+		if (this.crosshairBaseWidth > 0 && this.crosshairBaseHeight > 0) {
+			crosshair.width = this.crosshairBaseWidth * this.crosshairScale;
+			crosshair.height = this.crosshairBaseHeight * this.crosshairScale;
+		}
+
+		crosshair.opacity = availability === "busy" ? 0.35 : 0.95;
+	}
+
+	private setSystemCursorVisible(visible: boolean): void {
+		const wantCustom = !visible;
+		if (this.isCustomCursorActive === wantCustom) return;
+		this.isCustomCursorActive = wantCustom;
+
+		const mouse = this.runtime.mouse as unknown as {
+			setCursorStyle?: (style: string) => void;
+		} | undefined;
+		mouse?.setCursorStyle?.(visible ? "default" : "none");
+	}
+
+	// --- Пули ---
 
 	private updateBullets(dt: number): void {
 		if (this.bullets.length === 0) return;
@@ -398,12 +618,28 @@ export class WeaponSystem {
 		for (const b of list) {
 			if (!b.destroyed) {
 				b.destroyed = true;
-				try {
-					b.instance.destroy();
-				} catch {
-					// Инстанс уже уничтожен движком при смене лэйаута
-				}
+				b.instance.destroy();
 			}
 		}
+	}
+
+	private getObjectClass(name: string): {
+		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
+		getFirstInstance?: () => IWorldInstance | null;
+	} | null {
+		const map = this.runtime.objects as unknown as Record<string, unknown>;
+		const cls = map[name];
+		return cls && typeof cls === "object"
+			? (cls as {
+					createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
+					getFirstInstance?: () => IWorldInstance | null;
+			  })
+			: null;
+	}
+
+	private getFirstObject(name: string): IWorldInstance | null {
+		const cls = this.getObjectClass(name);
+		if (!cls || typeof cls.getFirstInstance !== "function") return null;
+		return cls.getFirstInstance();
 	}
 }
