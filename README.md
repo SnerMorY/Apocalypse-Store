@@ -1,55 +1,34 @@
-# Apocalypse Store
+<div align="center">
 
-Проект разрабатывается в рамках дисциплины «Основы проектной деятельности» (ОПД, 1 курс, ИРИТ-РТФ УрФУ).
+<!-- <img src="docs/banner.gif" alt="Apocalypse Store Gameplay" width="700"/> -->
 
-* **Движок:** Construct 3
-* **Платформа:** PC / Web (itch.io)
-* **Kanban-доска:** [YouGile](https://ru.yougile.com/board/jug1u2lg7szb)
-* **Web-билд:** [itch.io](https://snermory.itch.io/apocalypse-store)
+# 🛒 Apocalypse Store
+
+**2D top-down зомби-шутер в замкнутом ночном минимаркете.**  
+*Проект команды Rubber Ducks в рамках дисциплины «Основы проектной деятельности» (ОПД, 1 курс, ИРИТ-РТФ УрФУ).*
+
+[![Play on itch.io](https://img.shields.io/badge/Play_Web_Build-itch.io-FA5C5C?style=for-the-badge&logo=itch.io&logoColor=white)](https://snermory.itch.io/apocalypse-store)
+[![Kanban](https://img.shields.io/badge/Task_Tracker-YouGile-2B7DE9?style=for-the-badge&logo=trello&logoColor=white)](https://ru.yougile.com/board/jug1u2lg7szb)
+
+![Engine](https://img.shields.io/badge/Engine-Construct_3-29F3D0?style=flat-square)
+![Language](https://img.shields.io/badge/Code-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-PC_%2F_Web-lightgrey?style=flat-square)
+
+</div>
 
 ---
 
-## Правила разработки (Workflow)
+## 🎮 Об игре
 
-Вся разработка ведется по модели **GitHub Flow**. Прямые коммиты и пуши в ветку `main` заблокированы.
+Владелец ночного минимаркета Хэнк держит оборону против 10 волн заражённых. Зомби бегают быстрее игрока, поэтому приходится отбрасывать толпу ручной стрельбой, заколачивать витрины и выбирать перки между волнами. В финале ждёт босс Мясник и награда - помповый дробовик.
 
-### Работа ведется следующим образом
+---
 
-**Синхронизация локальной ветки:**
-Перед началом работы обязательно заберите актуальный код:
-```
-git switch main 
-git pull origin main
-```
+## 👥 Команда
 
-**Создание рабочей ветки:** 
-Название ветки должно отражать суть задачи из YouGile:
-```
-git switch -c feature/shooting-mechanics
-git switch -c fix/zombie-stuck
-```
-
-**Работа в Construct 3:**
-Открывайте проект строго через локальную папку проекта, которую подтягиваете с репозитория. Также и для отправки изменений - сохраняйте результат "папка проекта".
-![How to open](https://github.com/SnerMorY/Apocalypse-Store/raw/main/docs/how_to_open.png)
-![How to save](https://github.com/SnerMorY/Apocalypse-Store/raw/main/docs/how_to_save.png)
-
-**Коммит и отправка изменений:**
-Делайте коммиты с понятным описанием на русском или английском
-```
-git add . 
-git commit -m "Добавлена карточка дробовика" 
-git push -u origin feature/shooting-mechanics
-```
-
-**Создание Pull Request (PR):**
-- Перейдите на страницу репозитория на GitHub.
-- Нажмите **Compare & pull request** в ветку `main`.
-- Укажите краткое описание сделанных изменений (название тикета из YouGile).
-- Дождитесь ревью и аппрува. После успешного слияния рабочая ветка удаляется.
-
-**Нейминг веток:**
-- `feature/ветка` — новая механика или контент
-- `fix/ветка` — исправление бага
-- `refactor/ветка` — рефакторинг, чистка кода
-Если вы не уверены, какую выбрать, то можете назвать как чувствуете.
+| Участник | Роль |
+| :--- | :--- |
+| [@SnerMorY](https://github.com/SnerMorY) | Team Lead / Developer |
+| [@arteminco](https://github.com/arteminco) | Game Designer |
+| [@hopethisdoesntlastlonger](https://github.com/hopethisdoesntlastlonger) | Developer |
+| нет аккаунта | Developer |
