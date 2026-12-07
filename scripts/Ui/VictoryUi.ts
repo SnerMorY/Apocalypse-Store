@@ -62,7 +62,9 @@ export class VictoryUi {
 		this.ensureInitialized();
 
 		const isVictory = this.gameState.is("VICTORY");
-		const targetOpacity = isVictory ? 1 : 0;
+		const isDefeat = this.gameState.is("GAME_OVER");
+		const isEnd = isVictory || isDefeat;
+		const targetOpacity = isEnd ? 1 : 0;
 
 		if (realDt <= 0) {
 			this.layerOpacity = targetOpacity;
@@ -75,12 +77,13 @@ export class VictoryUi {
 		if (layer) {
 			layer.opacity = this.layerOpacity;
 			layer.isVisible = this.layerOpacity > 0.01;
-			layer.isInteractive = isVictory;
+			layer.isInteractive = isEnd;
 		}
 
-		if (!isVictory) return;
+		if (!isEnd) return;
 
-		// Обновляем статистику
+		// Заголовок и статистика
+		this.syncTitle(isVictory);
 		this.syncStats();
 
 		// Логика удержания R: текст плавно выцветает, на его месте появляется полоса
@@ -121,6 +124,19 @@ export class VictoryUi {
 			return null;
 		}
 		return inst as ITextInstance;
+	}
+
+	private syncTitle(isVictory: boolean): void {
+		if (!this.titleObj) return;
+
+		const text = isVictory ? "ПОБЕДА" : "ПОРАЖЕНИЕ";
+		// Базовый цвет текста в layout — белый, цвет задаём тинтом (мультипликативный)
+		const color = isVictory ? [0.4, 0.9, 0.4] as [number, number, number] : [0.9, 0.4, 0.4] as [number, number, number];
+
+		if (this.titleObj.text !== text) {
+			this.titleObj.text = text;
+		}
+		this.titleObj.colorRgb = color;
 	}
 
 	private syncStats(): void {
@@ -216,7 +232,7 @@ export class VictoryUi {
 
 		this.runtime.addEventListener("keydown", (e) => {
 			if (this.runtime.layout.name !== Config.Layouts.Game) return;
-			if (!this.gameState.is("VICTORY")) return;
+			if (!this.gameState.is("VICTORY", "GAME_OVER")) return;
 
 			if (e.code === "KeyR") {
 				this.rHeld = true;
