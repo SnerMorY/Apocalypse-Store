@@ -171,9 +171,14 @@ export class DraftSystem {
 		this.waves = waves;
 		this.barricades = barricades;
 
-		this.gameState.subscribe(({ current }) => {
+		this.gameState.subscribe(({ current, previous }) => {
 			if (current === "WAVE_DRAFT") {
+				// Возврат из паузы: карточки и таймер уже сохранились — не перекатываем
+				if (previous === "PAUSED") return;
 				this.startDraft();
+			} else if (current === "PAUSED") {
+				// Пауза: сохраняем текущие выпавшие карточки и таймер, ничего не чистим
+				return;
 			} else {
 				this.clearOffer();
 			}

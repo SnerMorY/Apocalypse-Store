@@ -15,6 +15,7 @@ export class UiManager {
 	private gameState: GameState;
 	private menuUi: MenuUi;
 	private hudUi: HudUi;
+	private draftSystem: DraftSystem;
 	private draftUi: DraftUi;
 	private pauseUi: PauseUi;
 	private victoryUi: VictoryUi;
@@ -32,6 +33,7 @@ export class UiManager {
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
+		this.draftSystem = draftSystem;
 		this.draftUi = new DraftUi(runtime, gameState, draftSystem);
 
 		this.menuUi = new MenuUi(runtime, gameState);
@@ -88,7 +90,10 @@ export class UiManager {
 		if (!draftLayer) return;
 
 		const isDraft = this.gameState.is("WAVE_DRAFT");
-		const targetOpacity = isDraft ? 1 : 0;
+		const isPaused = this.gameState.is("PAUSED");
+		const hasCards = this.draftSystem.getOfferedCards().length > 0;
+		// При паузе во время активного драфта карточки не прячем — держим их замороженными под меню паузы
+		const targetOpacity = (isDraft || (isPaused && hasCards)) ? 1 : 0;
 		const fadeSpeed = 8;
 
 		const factor = 1 - Math.exp(-fadeSpeed * realDt);
