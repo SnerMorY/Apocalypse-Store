@@ -58,6 +58,11 @@ interface ZombieEntity {
 	isFindingPath: boolean;
 	pathNodes: PathNodePoint[];
 	pathIndex: number;
+
+	// HP-бар
+	hpBar: IWorldInstance | null;
+	hpBarFullWidth: number;
+	maxHp: number;
 }
 
 export class ZombieSystem {
@@ -159,7 +164,27 @@ export class ZombieSystem {
 			isFindingPath: false,
 			pathNodes: [],
 			pathIndex: 0,
+
+			hpBar: null,
+			hpBarFullWidth: 32,
+			maxHp: stats.hp,
 		};
+
+		// Создаём HP-бар над зомби
+		let hpBar: IWorldInstance | null = null;
+		let hpBarFullWidth = 32;
+		const barClass = objectsMap[Config.Barricades.RepairBarObjectName];
+		if (barClass && typeof barClass.createInstance === "function") {
+			hpBar = barClass.createInstance(Config.Layers.Main, x, y - entity.baseHeight * 0.5 - 8);
+			hpBarFullWidth = hpBar.width;
+			hpBar.height = Math.max(2, hpBar.height * 0.12);
+			hpBar.width = hpBarFullWidth;
+			hpBar.colorRgb = [0.2, 0.9, 0.2];
+		}
+
+		entity.hpBar = hpBar;
+		entity.hpBarFullWidth = hpBarFullWidth;
+		entity.maxHp = stats.hp;
 
 		this.zombies.set(instance, entity);
 
@@ -366,6 +391,21 @@ export class ZombieSystem {
 	private updateVisuals(entity: ZombieEntity, target: PathNodePoint | null, dt: number): void {
 		const z = entity.instance;
 
+		// Обновляем HP-бар: позиция над зомби + ширина по HP
+		if (entity.hpBar) {
+			entity.hpBar.x = z.x;
+			entity.hpBar.y = z.y - entity.baseHeight * 0.5 - 8;
+			const hpRatio = Math.max(0, entity.hp / entity.maxHp);
+			entity.hpBar.width = Math.max(2, entity.hpBarFullWidth * hpRatio);
+			if (hpRatio > 0.6) {
+				entity.hpBar.colorRgb = [0.2, 0.9, 0.2];
+			} else if (hpRatio > 0.3) {
+				entity.hpBar.colorRgb = [1, 0.8, 0.1];
+			} else {
+				entity.hpBar.colorRgb = [1, 0.2, 0.2];
+			}
+		}
+
 		if (entity.dirX !== 0 || entity.dirY !== 0) {
 			z.angle = Math.atan2(entity.dirY, entity.dirX);
 		} else if (target) {
@@ -404,6 +444,10 @@ export class ZombieSystem {
 
 	private killZombie(entity: ZombieEntity): void {
 		this.zombies.delete(entity.instance);
+		if (entity.hpBar) {
+			try { entity.hpBar.destroy(); } catch {}
+			entity.hpBar = null;
+		}
 		try { entity.instance.destroy(); } catch {}
 		this.onZombieKilledCallback?.(entity.type);
 	}
