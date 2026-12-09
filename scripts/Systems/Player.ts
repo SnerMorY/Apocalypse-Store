@@ -96,6 +96,7 @@ export class PlayerSystem {
 			}
 			sprite.width = this.spriteBaseWidth;
 			sprite.height = this.spriteBaseHeight;
+			sprite.isVisible = true;
 		}
 
 		this.lightScaleMultiplier = 1;
@@ -340,6 +341,9 @@ export class PlayerSystem {
 	/** Привязка спрайта, поворот к мыши, покачивание при ходьбе и визуал рывка */
 	private updateVisuals(hitbox: IWorldInstance, sprite: ISpriteInstance | null, dt: number): void {
 		if (!sprite) return;
+
+		// При поражении спрайт игрока исчезает (вictory — остаётся)
+		sprite.isVisible = !this.gameState.is("GAME_OVER");
 
 		const currentSpeed = Math.hypot(this.velX, this.velY);
 		const isMoving = currentSpeed > 25 && this.dashTimer <= 0;

@@ -2503,9 +2503,9 @@
 						"bold": true,
 						"italic": false,
 						"color": [
-							0.4,
-							0.9,
-							0.4,
+							1,
+							1,
+							1,
 							1
 						],
 						"horizontal-alignment": "center",

@@ -143,6 +143,19 @@ export const Config = {
 		Debug: false, // Включает логи Pathfinding в консоль (F12)
 	},
 
+	// Эффект крови при попадании в зомби
+	Blood: {
+		ParticlesPerHit: 7,
+		MinSpeed: 60,
+		MaxSpeed: 180,
+		MinLife: 0.25,
+		MaxLife: 0.5,
+		Gravity: 400,
+		Drag: 4.0,
+		BaseSize: 5,
+		SpreadRad: 2.8, // радианы (~160°) разброс вокруг угла попадания
+	},
+
 	// Виды зомби (добавили spawnerName и босса)
 	Zombies: {
 		Walker: {

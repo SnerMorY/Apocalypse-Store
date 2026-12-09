@@ -27,6 +27,15 @@ interface PathNodePoint {
 	y: number;
 }
 
+interface BloodParticle {
+	instance: IWorldInstance;
+	vx: number;
+	vy: number;
+	life: number;
+	maxLife: number;
+	rotSpeed: number;
+}
+
 interface ZombieEntity {
 	id: number;
 	type: ZombieTypeId;
@@ -76,6 +85,12 @@ export class ZombieSystem {
 	private zombieIdCounter: number = 0;
 	private onZombieKilledCallback?: (type: ZombieTypeId) => void;
 
+	// Частицы крови
+	private bloodParticles: BloodParticle[] = [];
+	private bloodSpriteClass: {
+		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
+	} | null = null;
+
 	constructor(
 		runtime: IRuntime,
 		gameState: GameState,
@@ -119,6 +134,7 @@ export class ZombieSystem {
 		this.zombies.clear();
 		this.obstacleMapRegenerated = false;
 		this.zombieIdCounter = 0;
+		this.clearBlood();
 	}
 
 	/** Спавн зомби по имени единого спрайта из Config.Zombies */
@@ -219,6 +235,9 @@ export class ZombieSystem {
 			Config.CameraShake.ZombieHit.duration
 		);
 
+		// Спавним кровь в точке попадания
+		this.spawnBlood(instance.x, instance.y, hitAngle);
+
 		if (entity.hp <= 0) {
 			this.killZombie(entity);
 		}
@@ -227,6 +246,9 @@ export class ZombieSystem {
 	}
 
 	public update(dt: number): void {
+		// Частицы крови обновляем всегда (чтобы дозатухли даже после смерти всех зомби)
+		this.updateBlood(dt);
+
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_DRAFT", "WAVE_PREP")) return;
 		if (this.zombies.size === 0) return;
 
@@ -564,6 +586,90 @@ export class ZombieSystem {
 		}
 
 		return null;
+	}
+
+	// --- Эффект крови ---
+
+	private spawnBlood(x: number, y: number, hitAngle: number): void {
+		if (!this.bloodSpriteClass) {
+			const map = this.runtime.objects as unknown as Record<string, unknown>;
+			const cls = map["ShellCasing"] as {
+				createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
+			} | undefined;
+			if (cls && typeof cls.createInstance === "function") {
+				this.bloodSpriteClass = cls;
+			} else {
+				return;
+			}
+		}
+
+		const cfg = Config.Blood;
+		const count = cfg.ParticlesPerHit;
+
+		for (let i = 0; i < count; i++) {
+			const inst = this.bloodSpriteClass.createInstance!(Config.Layers.Main, x, y);
+
+			// Кровь летит назад от направления выстрела (отражение) + случайный разброс
+			const randomAngle = hitAngle + Math.PI + (Math.random() - 0.5) * cfg.SpreadRad;
+			const speed = cfg.MinSpeed + Math.random() * (cfg.MaxSpeed - cfg.MinSpeed);
+
+			const life = cfg.MinLife + Math.random() * (cfg.MaxLife - cfg.MinLife);
+			const size = cfg.BaseSize * (0.6 + Math.random() * 0.8);
+
+			inst.width = size;
+			inst.height = size * (0.5 + Math.random() * 0.5);
+			inst.angle = Math.random() * Math.PI * 2;
+			inst.colorRgb = [0.75 + Math.random() * 0.25, 0.02 + Math.random() * 0.06, 0.02 + Math.random() * 0.04];
+			inst.opacity = 1;
+
+			this.bloodParticles.push({
+				instance: inst,
+				vx: Math.cos(randomAngle) * speed,
+				vy: Math.sin(randomAngle) * speed - 30,
+				life,
+				maxLife: life,
+				rotSpeed: (Math.random() - 0.5) * 12,
+			});
+		}
+	}
+
+	private updateBlood(dt: number): void {
+		if (this.bloodParticles.length === 0) return;
+
+		const cfg = Config.Blood;
+		const drag = Math.exp(-cfg.Drag * dt);
+
+		for (let i = this.bloodParticles.length - 1; i >= 0; i--) {
+			const p = this.bloodParticles[i];
+			p.life -= dt;
+
+			if (p.life <= 0) {
+				try { p.instance.destroy(); } catch {}
+				this.bloodParticles.splice(i, 1);
+				continue;
+			}
+
+			// Гравитация + затухание скорости
+			p.vy += cfg.Gravity * dt;
+			p.vx *= drag;
+			p.vy *= drag;
+
+			p.instance.x += p.vx * dt;
+			p.instance.y += p.vy * dt;
+			p.instance.angle += p.rotSpeed * dt;
+
+			// Затухание: плавное исчезновение в последние 40% жизни
+			const fadeStart = 0.4;
+			const ratio = p.life / p.maxLife;
+			p.instance.opacity = ratio < fadeStart ? ratio / fadeStart : 1;
+		}
+	}
+
+	private clearBlood(): void {
+		for (const p of this.bloodParticles) {
+			try { p.instance.destroy(); } catch {}
+		}
+		this.bloodParticles = [];
 	}
 
 	private extractPathNodes(pf: IPathfindingBehavior): PathNodePoint[] {
