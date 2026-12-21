@@ -1,98 +1,49 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { getBounds } from "../Core/Collision.ts";
-import { PlayerSystem } from "./Player.ts";
-
-interface PlankVisual {
-	instance: IWorldInstance;
-	baseX: number;
-	baseY: number;
-	baseWidth: number;
-	baseHeight: number;
-	baseAngle: number;
-	popTimer: number;
-	popDuration: number;
-	popScale: number;
-}
-
-type SkillCheckState = "waiting" | "active" | "missed" | "expired";
-
-export interface BarricadeEntry {
-	id: number;
-	hitbox: IWorldInstance;
-	planks: PlankVisual[];
-	hp: number;
-	maxHp: number;
-	repairElapsed: number;
-	lastHammerStep: number;
-	shakeTimer: number;
-
-	// Рандомный скилл-чек
-	skillTriggerProgress: number;
-	skillState: SkillCheckState;
-	skillWindowTimer: number;
-	missFlashTimer: number;
-
-	// Серия починок
-	streakCount: number;
-	streakTimer: number;
-}
-
-function clamp(value: number, min: number, max: number): number {
-	return Math.max(min, Math.min(max, value));
-}
-
-function lerp(start: number, end: number, t: number): number {
-	return start + (end - start) * clamp(t, 0, 1);
-}
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { getBounds } from "../Core/Collision.js";
+import { PlayerSystem } from "./Player.js";
 
 export class BarricadesSystem {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private playerSystem: PlayerSystem;
-
-	private barricades: BarricadeEntry[] = [];
-	private repairBar: IWorldInstance | null = null;
-	private repairBg: IWorldInstance | null = null;
-	private skillPrompt: IWorldInstance | null = null;
-
-	// Кэш базовых размеров полоски и подложки
-	private uiSizesCached: boolean = false;
-	private bgBaseWidth: number = 68;
-	private bgBaseHeight: number = 10;
-	private fillFullWidth: number = 62;
-	private fillBaseHeight: number = 6;
-
-	// Плавный цвет и высота заполнителя
-	private currentBarColor: [number, number, number] = [1, 1, 1];
-	private currentBarHeightScale: number = 1;
-
-	private promptInstance: IWorldInstance | null = null;
-	private promptCurrentOpacity: number = 0;
-	private promptTargetOpacity: number = 0;
-
-	private repairingId: number | null = null;
-	private repairSpeedMultiplier: number = 1;
-	private pulseTime: number = 0;
-	private isBound: boolean = false;
-
-	private onPlankNailedCallback?: (x: number, y: number, radius: number, force: number) => void;
-
-	constructor(runtime: IRuntime, gameState: GameState, playerSystem: PlayerSystem) {
+	constructor(runtime, gameState, playerSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
 
+		this.barricades = [];
+		this.repairBar = null;
+		this.repairBg = null;
+		this.skillPrompt = null;
+
+		// Кэш базовых размеров полоски и подложки
+		this.uiSizesCached = false;
+		this.bgBaseWidth = 68;
+		this.bgBaseHeight = 10;
+		this.fillFullWidth = 62;
+		this.fillBaseHeight = 6;
+
+		// Плавный цвет и высота заполнителя
+		this.currentBarColor = [1, 1, 1];
+		this.currentBarHeightScale = 1;
+
+		this.promptInstance = null;
+		this.promptCurrentOpacity = 0;
+		this.promptTargetOpacity = 0;
+
+		this.repairingId = null;
+		this.repairSpeedMultiplier = 1;
+		this.pulseTime = 0;
+		this.isBound = false;
+
+		this.onPlankNailedCallback = undefined;
+
 		this.bindSkillCheckInput();
 	}
 
-	public setOnPlankNailed(
-		callback: (x: number, y: number, radius: number, force: number) => void
-	): void {
+	setOnPlankNailed(callback) {
 		this.onPlankNailedCallback = callback;
 	}
 
-	public reset(): void {
+	reset() {
 		this.destroyPlanks();
 		this.repairingId = null;
 		this.repairSpeedMultiplier = 1;
@@ -149,7 +100,7 @@ export class BarricadesSystem {
 		this.barricades = hitboxes.map((hitbox, index) => {
 			hitbox.isVisible = false;
 			const planks = this.spawnPlanks(hitbox, cfg.PlanksCount);
-			const entry: BarricadeEntry = {
+			const entry = {
 				id: index,
 				hitbox,
 				planks,
@@ -170,12 +121,12 @@ export class BarricadesSystem {
 		});
 	}
 
-	/** Проверяется из Weapon.ts для блокировки стрельбы во время ремонта */
-	public isRepairing(): boolean {
+	/** Проверяется из Weapon.js для блокировки стрельбы во время ремонта */
+	isRepairing() {
 		return this.repairingId !== null;
 	}
 
-	public update(dt: number): void {
+	update(dt) {
 		this.pulseTime += dt;
 
 		const playerHitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
@@ -207,13 +158,13 @@ export class BarricadesSystem {
 		this.updatePromptVisual(dt);
 	}
 
-	// --- API для Zombies.ts ---
+	// --- API для Zombies.js ---
 
-	public getIntactBarricades(): BarricadeEntry[] {
+	getIntactBarricades() {
 		return this.barricades.filter((b) => b.hp > 0);
 	}
 
-	public damageBarricade(id: number, amount: number): boolean {
+	damageBarricade(id, amount) {
 		const entry = this.barricades[id];
 		if (!entry || entry.hp <= 0 || amount <= 0) return false;
 
@@ -234,9 +185,9 @@ export class BarricadesSystem {
 		return entry.hp <= 0;
 	}
 
-	// --- Методы для карточек (DraftCards.ts) ---
+	// --- Методы для карточек (DraftCards.js) ---
 
-	public addMaxHpBonus(bonusHp: number): void {
+	addMaxHpBonus(bonusHp) {
 		for (const b of this.barricades) {
 			b.maxHp += bonusHp;
 			if (b.hp > 0) {
@@ -245,25 +196,25 @@ export class BarricadesSystem {
 		}
 	}
 
-	public addRepairSpeedPercent(percent: number): void {
+	addRepairSpeedPercent(percent) {
 		this.repairSpeedMultiplier = Math.max(0.2, this.repairSpeedMultiplier + percent);
 	}
 
-	private getEffectiveRepairTime(entry: BarricadeEntry): number {
+	getEffectiveRepairTime(entry) {
 		const steps = Config.Barricades.ComboSpeedSteps;
 		const comboIdx = clamp(entry.streakCount, 0, steps.length - 1);
 		const comboMult = steps[comboIdx];
 		return Config.Barricades.RepairTimePerPlank / (this.repairSpeedMultiplier * comboMult);
 	}
 
-	private rollSkillTriggerProgress(): number {
+	rollSkillTriggerProgress() {
 		const cfg = Config.Barricades;
 		return cfg.SkillMinProgress + Math.random() * (cfg.SkillMaxProgress - cfg.SkillMinProgress);
 	}
 
 	// --- Скилл-чек на Space ---
 
-	private bindSkillCheckInput(): void {
+	bindSkillCheckInput() {
 		if (this.isBound) return;
 		this.isBound = true;
 
@@ -286,7 +237,7 @@ export class BarricadesSystem {
 
 	// --- Ремонт игроком, серия и плавное остывание ---
 
-	private updateRepair(playerHitbox: IWorldInstance, dt: number): void {
+	updateRepair(playerHitbox, dt) {
 		const cfg = Config.Barricades;
 		const target = this.findNearestDamagedBarricade(
 			playerHitbox.x,
@@ -364,7 +315,7 @@ export class BarricadesSystem {
 		this.renderRepairUi(target, progress, true, dt);
 	}
 
-	private completePlank(entry: BarricadeEntry, isPerfectSkillCheck: boolean): void {
+	completePlank(entry, isPerfectSkillCheck) {
 		const cfg = Config.Barricades;
 
 		entry.repairElapsed = 0;
@@ -407,7 +358,7 @@ export class BarricadesSystem {
 		}
 	}
 
-	private updateDecayAndStreaks(dt: number): void {
+	updateDecayAndStreaks(dt) {
 		const cfg = Config.Barricades;
 
 		for (const b of this.barricades) {
@@ -443,12 +394,7 @@ export class BarricadesSystem {
 
 	// --- Отрисовка полоски и подсказки [SPACE!] ---
 
-	private renderRepairUi(
-		entry: BarricadeEntry,
-		progress: number,
-		isActive: boolean,
-		dt: number
-	): void {
+	renderRepairUi(entry, progress, isActive, dt) {
 		const box = getBounds(entry.hitbox);
 		// Полоска располагается выше фиксированного промпта [E] (box.top - 8)
 		const barY = box.top - 22;
@@ -458,7 +404,7 @@ export class BarricadesSystem {
 		const isSkillActive = isActive && entry.skillState === "active";
 		const isMissFlash = entry.missFlashTimer > 0;
 
-		const targetColor: [number, number, number] = isSkillActive
+		const targetColor = isSkillActive
 			? [0.3, 1.0, 0.45]
 			: isMissFlash
 				? [1.0, 0.35, 0.35]
@@ -517,24 +463,24 @@ export class BarricadesSystem {
 		}
 	}
 
-	private hideRepairUi(): void {
+	hideRepairUi() {
 		if (this.repairBar) this.repairBar.isVisible = false;
 		if (this.repairBg) this.repairBg.isVisible = false;
 		if (this.skillPrompt) this.skillPrompt.isVisible = false;
 	}
 
-	private positionPrompt(entry: BarricadeEntry): void {
+	positionPrompt(entry) {
 		if (!this.promptInstance) return;
 		const box = getBounds(entry.hitbox);
 		this.promptInstance.x = entry.hitbox.x;
 		this.promptInstance.y = box.top - 8;
 	}
 
-	private hidePrompt(): void {
+	hidePrompt() {
 		this.promptTargetOpacity = 0;
 	}
 
-	private updatePromptVisual(dt: number): void {
+	updatePromptVisual(dt) {
 		if (!this.promptInstance) return;
 
 		const factor = 1 - Math.exp(-14 * dt);
@@ -549,12 +495,8 @@ export class BarricadesSystem {
 		}
 	}
 
-	private findNearestDamagedBarricade(
-		px: number,
-		py: number,
-		maxDist: number
-	): BarricadeEntry | null {
-		let best: BarricadeEntry | null = null;
+	findNearestDamagedBarricade(px, py, maxDist) {
+		let best = null;
 		let bestDist = maxDist;
 
 		for (const b of this.barricades) {
@@ -576,13 +518,13 @@ export class BarricadesSystem {
 
 	// --- Визуал, тряска, призрак и износ досок ---
 
-	private getVisiblePlanksCount(entry: BarricadeEntry): number {
+	getVisiblePlanksCount(entry) {
 		const total = Config.Barricades.PlanksCount;
 		if (entry.hp <= 0) return 0;
 		return clamp(Math.ceil((entry.hp / entry.maxHp) * total), 0, total);
 	}
 
-	private updateBarricadeVisuals(entry: BarricadeEntry, dt: number): void {
+	updateBarricadeVisuals(entry, dt) {
 		const cfg = Config.Barricades;
 		const visibleCount = this.getVisiblePlanksCount(entry);
 		const isBeingRepaired = entry.repairElapsed > 0;
@@ -642,7 +584,7 @@ export class BarricadesSystem {
 		}
 	}
 
-	private spawnPlanks(hitbox: IWorldInstance, count: number): PlankVisual[] {
+	spawnPlanks(hitbox, count) {
 		const plankClass = this.getObjectClass(Config.Barricades.PlankObjectName);
 		if (!plankClass || typeof plankClass.createInstance !== "function") {
 			console.warn(`[BarricadesSystem] Объект "${Config.Barricades.PlankObjectName}" не найден!`);
@@ -652,7 +594,7 @@ export class BarricadesSystem {
 		const layerName = hitbox.layer.name;
 		const isHorizontalWindow = hitbox.width >= hitbox.height;
 		const maxTiltRad = (Config.Barricades.PlankMaxTiltDeg * Math.PI) / 180;
-		const planks: PlankVisual[] = [];
+		const planks = [];
 
 		const stackSpan = isHorizontalWindow ? hitbox.height : hitbox.width;
 		const plankLength = isHorizontalWindow ? hitbox.width : hitbox.height;
@@ -689,20 +631,20 @@ export class BarricadesSystem {
 		return planks;
 	}
 
-	private spawnSplinters(hitbox: IWorldInstance): void {
+	spawnSplinters(hitbox) {
 		const cls = this.getObjectClass(Config.Barricades.SplintersObjectName);
 		if (!cls || typeof cls.createInstance !== "function") return;
 		cls.createInstance(hitbox.layer.name, hitbox.x, hitbox.y);
 	}
 
-	private destroyPlanks(): void {
+	destroyPlanks() {
 		for (const entry of this.barricades) {
 			for (const plank of entry.planks) {
 				if (plank) {
 					try {
-						(plank as unknown as { destroy?: () => void }).destroy?.();
-						(plank as unknown as { instance?: { destroy?: () => void } }).instance?.destroy?.();
-						(plank as unknown as { sprite?: { destroy?: () => void } }).sprite?.destroy?.();
+						plank.destroy?.();
+						plank.instance?.destroy?.();
+						plank.sprite?.destroy?.();
 					} catch {
 						// Инстанс уже уничтожен движком при смене лэйаута
 					}
@@ -713,31 +655,29 @@ export class BarricadesSystem {
 		this.barricades = [];
 	}
 
-	private getObjectClass(name: string): {
-		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-		instances?: () => Iterable<IWorldInstance>;
-		getFirstInstance?: () => IWorldInstance | null;
-	} | null {
-		const map = this.runtime.objects as unknown as Record<string, unknown>;
+	getObjectClass(name) {
+		const map = this.runtime.objects;
 		const cls = map[name];
-		return cls && typeof cls === "object"
-			? (cls as {
-					createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-					instances?: () => Iterable<IWorldInstance>;
-					getFirstInstance?: () => IWorldInstance | null;
-			  })
-			: null;
+		return cls && typeof cls === "object" ? cls : null;
 	}
 
-	private getInstances(name: string): IWorldInstance[] {
+	getInstances(name) {
 		const cls = this.getObjectClass(name);
 		if (!cls || typeof cls.instances !== "function") return [];
 		return Array.from(cls.instances());
 	}
 
-	private getFirstInstance(name: string): IWorldInstance | null {
+	getFirstInstance(name) {
 		const cls = this.getObjectClass(name);
 		if (!cls || typeof cls.getFirstInstance !== "function") return null;
 		return cls.getFirstInstance();
 	}
+}
+
+function clamp(value, min, max) {
+	return Math.max(min, Math.min(max, value));
+}
+
+function lerp(start, end, t) {
+	return start + (end - start) * clamp(t, 0, 1);
 }

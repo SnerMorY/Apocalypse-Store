@@ -1,40 +1,31 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { ZombieSystem, ZombieTypeId } from "./Zombies.ts";
-
-interface WaveDefinition {
-	spawnInterval: number;
-	enemies: Partial<Record<ZombieTypeId, number>>;
-}
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { ZombieSystem } from "./Zombies.js";
 
 export class WaveSystem {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private zombieSystem: ZombieSystem;
-
-	private currentWaveIndex: number = 0;
-	private spawnQueue: ZombieTypeId[] = [];
-	private spawnTimer: number = 0;
-
-	private prepTimer: number = 0;
-	private runTime: number = 0;
-	private lastRealTimestamp: number = 0;
-	private zombiesKilled: number = 0;
-
-    private isTimerPaused: boolean = false;
-	private timerScale: number = 1;
-
-	constructor(runtime: IRuntime, gameState: GameState, zombieSystem: ZombieSystem) {
+	constructor(runtime, gameState, zombieSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.zombieSystem = zombieSystem;
 
-		this.zombieSystem.setOnZombieKilled((_type: ZombieTypeId) => {
+		this.currentWaveIndex = 0;
+		this.spawnQueue = [];
+		this.spawnTimer = 0;
+
+		this.prepTimer = 0;
+		this.runTime = 0;
+		this.lastRealTimestamp = 0;
+		this.zombiesKilled = 0;
+
+		this.isTimerPaused = false;
+		this.timerScale = 1;
+
+		this.zombieSystem.setOnZombieKilled((_type) => {
 			this.zombiesKilled++;
 		});
 	}
 
-	public reset(): void {
+	reset() {
 		this.currentWaveIndex = 0;
 		this.spawnQueue = [];
 		this.spawnTimer = 0;
@@ -48,35 +39,35 @@ export class WaveSystem {
 		this.startWave(0);
 	}
 
-    /** Принудительно поставить таймер на паузу или снять с неё */
-	public setTimerPaused(paused: boolean): void {
+	/** Принудительно поставить таймер на паузу или снять с неё */
+	setTimerPaused(paused) {
 		this.isTimerPaused = paused;
 	}
 
 	/** Задать свой множитель скорости таймера (1 — обычно, 0.5 — в 2 раза медленнее) */
-	public setTimerScale(scale: number): void {
+	setTimerScale(scale) {
 		this.timerScale = Math.max(0, scale);
 	}
 
 	/** Чит: очистить очередь спавна, чтобы волна закончилась после убийства всех зомби */
-	public skipWave(): void {
+	skipWave() {
 		this.spawnQueue = [];
 	}
 
 	/** Чит: мгновенно завершить фазу отдыха и начать следующую волну */
-	public skipPrep(): void {
+	skipPrep() {
 		this.prepTimer = 0;
 	}
 
 	/** Вызов из будущего DraftCards.ts, когда игрок выбрал карточку */
-	public completeDraft(): void {
+	completeDraft() {
 		if (!this.gameState.is("WAVE_DRAFT")) return;
 
 		this.prepTimer = Config.PrepTime ?? 5;
 		this.gameState.set("WAVE_PREP");
 	}
 
-	public update(dt: number): void {
+	update(dt) {
 		const now = performance.now();
 		const realDt =
 			this.lastRealTimestamp > 0
@@ -95,7 +86,7 @@ export class WaveSystem {
 		}
 	}
 
-	private updateRunTimer(dt: number, realDt: number): void {
+	updateRunTimer(dt, realDt) {
 		if (this.isTimerPaused || this.timerScale <= 0) return;
 
 		const mode = Config.RunTimer.ModeByState[this.gameState.current];
@@ -108,50 +99,50 @@ export class WaveSystem {
 
 	// --- Геттеры для HudUi.ts ---
 
-	public getCurrentWaveNumber(): number {
+	getCurrentWaveNumber() {
 		return this.currentWaveIndex + 1;
 	}
 
-	public getTotalWaves(): number {
+	getTotalWaves() {
 		return Config.Waves.length;
 	}
 
 	/** Только живые зомби на карте (без спойлеров очереди спавна) */
-	public getAliveZombies(): number {
+	getAliveZombies() {
 		return this.zombieSystem.getAliveCount();
 	}
 
-	public getPrepTimeLeft(): number {
+	getPrepTimeLeft() {
 		return Math.max(0, this.prepTimer);
 	}
 
-	public getRunTime(): number {
+	getRunTime() {
 		return this.runTime;
 	}
 
-	public getZombiesKilled(): number {
+	getZombiesKilled() {
 		return this.zombiesKilled;
 	}
 
 	// --- Внутренняя логика волн ---
 
-	private startWave(waveIndex: number): void {
+	startWave(waveIndex) {
 		this.currentWaveIndex = waveIndex;
-		const wave = Config.Waves[waveIndex] as WaveDefinition | undefined;
+		const wave = Config.Waves[waveIndex];
 		if (!wave) return;
 
 		this.spawnQueue = this.buildShuffledQueue(wave.enemies);
 		this.spawnTimer = 0;
 	}
 
-	private updateCombat(dt: number): void {
-		const wave = Config.Waves[this.currentWaveIndex] as WaveDefinition | undefined;
+	updateCombat(dt) {
+		const wave = Config.Waves[this.currentWaveIndex];
 		if (!wave) return;
 
 		if (this.spawnQueue.length > 0) {
 			this.spawnTimer -= dt;
 			if (this.spawnTimer <= 0) {
-				const nextType = this.spawnQueue.pop()!;
+				const nextType = this.spawnQueue.pop();
 				this.spawnEnemyAtRandomSpawner(nextType);
 				this.spawnTimer = wave.spawnInterval;
 			}
@@ -167,8 +158,7 @@ export class WaveSystem {
 		}
 	}
 
-
-	private updatePrep(realDt: number): void {
+	updatePrep(realDt) {
 		this.prepTimer -= realDt;
 		if (this.prepTimer <= 0) {
 			this.startWave(this.currentWaveIndex + 1);
@@ -176,7 +166,7 @@ export class WaveSystem {
 		}
 	}
 
-	private spawnEnemyAtRandomSpawner(type: ZombieTypeId): void {
+	spawnEnemyAtRandomSpawner(type) {
 		const spawnerName = Config.Zombies[type].spawnerName;
 		let spawners = this.getSpawnerInstances(spawnerName);
 
@@ -193,24 +183,21 @@ export class WaveSystem {
 		this.zombieSystem.spawn(type, chosen.x, chosen.y);
 	}
 
-	private getSpawnerInstances(objectName: string): IWorldInstance[] {
-		const objectsMap = this.runtime.objects as unknown as Record<
-			string,
-			{ instances?: () => Iterable<IWorldInstance> } | undefined
-		>;
+	getSpawnerInstances(objectName) {
+		const objectsMap = this.runtime.objects;
 		const objClass = objectsMap[objectName];
 		if (!objClass || typeof objClass.instances !== "function") return [];
 
 		return Array.from(objClass.instances());
 	}
 
-	private buildShuffledQueue(enemies: Partial<Record<ZombieTypeId, number>>): ZombieTypeId[] {
-		const queue: ZombieTypeId[] = [];
+	buildShuffledQueue(enemies) {
+		const queue = [];
 
 		for (const [type, count] of Object.entries(enemies)) {
 			const amount = count ?? 0;
 			for (let i = 0; i < amount; i++) {
-				queue.push(type as ZombieTypeId);
+				queue.push(type);
 			}
 		}
 

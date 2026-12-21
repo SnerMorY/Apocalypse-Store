@@ -1,92 +1,63 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { getObstaclesByTag } from "../Core/Collision.ts";
-import { PlayerSystem } from "./Player.ts";
-import { ZombieSystem } from "./Zombies.ts";
-import { BarricadesSystem } from "./Barricades.ts";
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { getObstaclesByTag } from "../Core/Collision.js";
+import { PlayerSystem } from "./Player.js";
+import { ZombieSystem } from "./Zombies.js";
+import { BarricadesSystem } from "./Barricades.js";
 
-export type WeaponId = keyof typeof Config.Weapons;
-type WeaponAvailability = "ready" | "busy" | "hidden";
-
-interface ActiveBullet {
-	instance: IWorldInstance;
-	vx: number;
-	vy: number;
-	damage: number;
-	knockback: number;
-	angle: number;
-	lifetime: number;
-	destroyed: boolean;
-}
-
-interface ShellParticle {
-	instance: IWorldInstance;
-	vx: number;
-	vy: number;
-	rotSpeed: number;
-	life: number;
-	maxLife: number;
-}
-
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class WeaponSystem {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private playerSystem: PlayerSystem;
-	private zombieSystem: ZombieSystem;
-	private barricadesSystem: BarricadesSystem;
-
-	private currentWeapon: WeaponId = "Pistol";
-	private fireCooldown: number = 0;
-	private fireRateBonus: number = 0;
-	private fireRateMultiplier: number = 1;
-	private damageMultiplier: number = 1;
-	private knockbackMultiplier: number = 1;
-	private busyPulseTime: number = 0;
-
-	// Обойма и перезарядка
-	private ammo: number = Config.Weapons.Pistol.magSize;
-	private magSizeBonus: number = 0;
-	private magSizeMultiplier: number = 1;
-	private reloadTimeMultiplier: number = 1;
-	private reloadTimer: number = 0;
-	private reloadDuration: number = 0;
-
-	// Геймфил: отдача ствола, вспышка, гильзы, прицел
-	private recoilOffset: number = 0;
-	private muzzleFlashInst: IWorldInstance | null = null;
-	private muzzleFlashTimer: number = 0;
-	private muzzleFlashDuration: number = 0.065;
-	private muzzleFlashBaseW: number = 0;
-	private muzzleFlashBaseH: number = 0;
-	private shells: ShellParticle[] = [];
-
-	private crosshairBaseWidth: number = 0;
-	private crosshairBaseHeight: number = 0;
-	private crosshairScale: number = 1;
-	private isCustomCursorActive: boolean = false;
-
-	private bullets: ActiveBullet[] = [];
-
 	constructor(
-		runtime: IRuntime,
-		gameState: GameState,
-		playerSystem: PlayerSystem,
-		zombieSystem: ZombieSystem,
-		barricadesSystem: BarricadesSystem
+		runtime,
+		gameState,
+		playerSystem,
+		zombieSystem,
+		barricadesSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
 		this.zombieSystem = zombieSystem;
 		this.barricadesSystem = barricadesSystem;
+
+		this.currentWeapon = "Pistol";
+		this.fireCooldown = 0;
+		this.fireRateBonus = 0;
+		this.fireRateMultiplier = 1;
+		this.damageMultiplier = 1;
+		this.knockbackMultiplier = 1;
+		this.busyPulseTime = 0;
+
+		// Обойма и перезарядка
+		this.ammo = Config.Weapons.Pistol.magSize;
+		this.magSizeBonus = 0;
+		this.magSizeMultiplier = 1;
+		this.reloadTimeMultiplier = 1;
+		this.reloadTimer = 0;
+		this.reloadDuration = 0;
+
+		// Геймфил: отдача ствола, вспышка, гильзы, прицел
+		this.recoilOffset = 0;
+		this.muzzleFlashInst = null;
+		this.muzzleFlashTimer = 0;
+		this.muzzleFlashDuration = 0.065;
+		this.muzzleFlashBaseW = 0;
+		this.muzzleFlashBaseH = 0;
+		this.shells = [];
+
+		this.crosshairBaseWidth = 0;
+		this.crosshairBaseHeight = 0;
+		this.crosshairScale = 1;
+		this.isCustomCursorActive = false;
+
+		this.bullets = [];
 
 		this.gameState.subscribe(({ current }) => {
 			if (current !== "WAVE_COMBAT" && current !== "WAVE_PREP") {
@@ -99,7 +70,7 @@ export class WeaponSystem {
 	}
 
 	/** Сброс оружия, обоймы, пуль и эффектов при старте забега (INIT) */
-	public reset(): void {
+	reset() {
 		this.currentWeapon = "Pistol";
 		this.fireCooldown = 0;
 		this.fireRateBonus = 0;
@@ -132,68 +103,68 @@ export class WeaponSystem {
 		this.clearAllBullets();
 	}
 
-	public setWeapon(weaponId: WeaponId): void {
+	setWeapon(weaponId) {
 		this.currentWeapon = weaponId;
 		this.fireCooldown = 0;
 		this.cancelReload();
 		this.ammo = this.getMaxAmmo();
 	}
 
-	// --- Методы для карточек (DraftCards.ts) ---
+	// --- Методы для карточек (DraftCards.js) ---
 
-	public addFireRate(bonus: number): void {
+	addFireRate(bonus) {
 		this.fireRateBonus += bonus;
 	}
 
-	public addFireRatePercent(percent: number): void {
+	addFireRatePercent(percent) {
 		this.fireRateMultiplier = Math.max(0.2, this.fireRateMultiplier + percent);
 	}
 
-	public addDamagePercent(percent: number): void {
+	addDamagePercent(percent) {
 		this.damageMultiplier = Math.max(0.2, this.damageMultiplier + percent);
 	}
 
-	public addKnockbackPercent(percent: number): void {
+	addKnockbackPercent(percent) {
 		this.knockbackMultiplier = Math.max(0.2, this.knockbackMultiplier + percent);
 	}
 
-	public addMagSizeBonus(amount: number): void {
+	addMagSizeBonus(amount) {
 		this.magSizeBonus += amount;
 		this.ammo = Math.min(this.getMaxAmmo(), this.ammo + amount);
 	}
 
-	public addMagSizePercent(percent: number): void {
+	addMagSizePercent(percent) {
 		const prevMax = this.getMaxAmmo();
 		this.magSizeMultiplier = Math.max(0.2, this.magSizeMultiplier + percent);
 		const diff = Math.max(0, this.getMaxAmmo() - prevMax);
 		this.ammo = Math.min(this.getMaxAmmo(), this.ammo + diff);
 	}
 
-	public reduceReloadTimePercent(percent: number): void {
+	reduceReloadTimePercent(percent) {
 		this.reloadTimeMultiplier = Math.max(0.25, this.reloadTimeMultiplier - percent);
 	}
 
-	// --- Геттеры для HudUi.ts ---
+	// --- Геттеры для HudUi.js ---
 
-	public getAmmo(): number {
+	getAmmo() {
 		return this.ammo;
 	}
 
-	public getMaxAmmo(): number {
+	getMaxAmmo() {
 		const base = Config.Weapons[this.currentWeapon].magSize;
 		return Math.max(1, Math.round(base * this.magSizeMultiplier) + this.magSizeBonus);
 	}
 
-	public isReloading(): boolean {
+	isReloading() {
 		return this.reloadTimer > 0;
 	}
 
-	public getReloadProgress(): number {
+	getReloadProgress() {
 		if (this.reloadTimer <= 0 || this.reloadDuration <= 0) return 0;
 		return Math.max(0, Math.min(1, 1 - this.reloadTimer / this.reloadDuration));
 	}
 
-	public update(dt: number): void {
+	update(dt) {
 		const availability = this.getAvailabilityState();
 		this.updateCrosshair(availability, dt);
 
@@ -218,7 +189,7 @@ export class WeaponSystem {
 		this.updateBullets(dt);
 	}
 
-	private bindReloadInput(): void {
+	bindReloadInput() {
 		this.runtime.addEventListener("keydown", (e) => {
 			if (e.code !== Config.Controls.Reload) return;
 			if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) return;
@@ -226,7 +197,7 @@ export class WeaponSystem {
 		});
 	}
 
-	public startReload(): boolean {
+	startReload() {
 		if (this.isReloading()) return false;
 		if (this.ammo >= this.getMaxAmmo()) return false;
 		if (this.barricadesSystem.isRepairing()) return false;
@@ -237,12 +208,12 @@ export class WeaponSystem {
 		return true;
 	}
 
-	private cancelReload(): void {
+	cancelReload() {
 		this.reloadTimer = 0;
 		this.reloadDuration = 0;
 	}
 
-	private updateReload(dt: number): void {
+	updateReload(dt) {
 		if (this.reloadTimer <= 0) return;
 
 		this.reloadTimer = Math.max(0, this.reloadTimer - dt);
@@ -252,7 +223,7 @@ export class WeaponSystem {
 		}
 	}
 
-	private getAvailabilityState(): WeaponAvailability {
+	getAvailabilityState() {
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_PREP")) {
 			return "hidden";
 		}
@@ -264,12 +235,7 @@ export class WeaponSystem {
 		return "ready";
 	}
 
-	private updateGunVisual(
-		playerSprite: ISpriteInstance,
-		gunSprite: ISpriteInstance,
-		availability: WeaponAvailability,
-		dt: number
-	): void {
+	updateGunVisual(playerSprite, gunSprite, availability, dt) {
 		// Плавный возврат ствола после отдачи
 		this.recoilOffset = lerp(this.recoilOffset, 0, 1 - Math.exp(-22 * dt));
 
@@ -295,7 +261,7 @@ export class WeaponSystem {
 		}
 	}
 
-	private handleShooting(gunSprite: ISpriteInstance, availability: WeaponAvailability): void {
+	handleShooting(gunSprite, availability) {
 		if (availability !== "ready") return;
 		if (this.fireCooldown > 0) return;
 
@@ -310,7 +276,7 @@ export class WeaponSystem {
 		this.fire(gunSprite);
 	}
 
-	private fire(gunSprite: ISpriteInstance): void {
+	fire(gunSprite) {
 		const stats = Config.Weapons[this.currentWeapon];
 		const effectiveFireRate = Math.max(
 			0.5,
@@ -336,7 +302,7 @@ export class WeaponSystem {
 			);
 			bulletInst.angle = angle;
 
-			const bulletData: ActiveBullet = {
+			const bulletData = {
 				instance: bulletInst,
 				vx: Math.cos(angle) * stats.bulletSpeed,
 				vy: Math.sin(angle) * stats.bulletSpeed,
@@ -374,9 +340,7 @@ export class WeaponSystem {
 
 	// --- Вспышка выстрела ---
 
-	// --- Вспышка выстрела ---
-
-	private spawnMuzzleFlash(x: number, y: number, angle: number): void {
+	spawnMuzzleFlash(x, y, angle) {
 		this.clearMuzzleFlash();
 		const cls = this.getObjectClass("MuzzleFlash");
 		if (!cls || typeof cls.createInstance !== "function") return;
@@ -386,7 +350,7 @@ export class WeaponSystem {
 		const scale = (isShotgun ? 1.25 : 0.9) + Math.random() * 0.25;
 
 		// Режим свечения поверх тёмной сцены
-		(inst as unknown as { blendMode?: string }).blendMode = "additive";
+		inst.blendMode = "additive";
 
 		this.muzzleFlashBaseW = inst.width * scale;
 		// Случайное отзеркаливание по вертикали, чтобы вспышки не были одинаковыми
@@ -403,7 +367,7 @@ export class WeaponSystem {
 		this.muzzleFlashTimer = this.muzzleFlashDuration;
 	}
 
-	private updateMuzzleFlash(gunSprite: ISpriteInstance | null, dt: number): void {
+	updateMuzzleFlash(gunSprite, dt) {
 		if (!this.muzzleFlashInst) return;
 
 		this.muzzleFlashTimer -= dt;
@@ -433,7 +397,7 @@ export class WeaponSystem {
 
 	// --- Вылетающие гильзы ---
 
-	private clearMuzzleFlash(): void {
+	clearMuzzleFlash() {
 		if (this.muzzleFlashInst) {
 			try { this.muzzleFlashInst.destroy(); } catch {}
 			this.muzzleFlashInst = null;
@@ -443,7 +407,7 @@ export class WeaponSystem {
 
 	// --- Вылетающие гильзы ---
 
-	private spawnShell(x: number, y: number, gunAngle: number): void {
+	spawnShell(x, y, gunAngle) {
 		const cls = this.getObjectClass("ShellCasing");
 		if (!cls || typeof cls.createInstance !== "function") return;
 
@@ -473,7 +437,7 @@ export class WeaponSystem {
 		});
 	}
 
-	private updateShells(dt: number): void {
+	updateShells(dt) {
 		const drag = Math.exp(-5.5 * dt);
 
 		for (let i = this.shells.length - 1; i >= 0; i--) {
@@ -500,7 +464,7 @@ export class WeaponSystem {
 		}
 	}
 
-	private clearShells(): void {
+	clearShells() {
 		for (const s of this.shells) {
 			try { s.instance.destroy(); } catch {}
 		}
@@ -509,7 +473,7 @@ export class WeaponSystem {
 
 	// --- Динамический прицел ---
 
-	private updateCrosshair(availability: WeaponAvailability, dt: number): void {
+	updateCrosshair(availability, dt) {
 		const crosshair = this.getFirstObject("Crosshair");
 		const shouldShowCustom = Boolean(crosshair) && availability !== "hidden";
 
@@ -541,20 +505,20 @@ export class WeaponSystem {
 		crosshair.opacity = availability === "busy" ? 0.35 : 0.95;
 	}
 
-	private setSystemCursorVisible(visible: boolean): void {
+	setSystemCursorVisible(visible) {
 		const wantCustom = !visible;
 		if (this.isCustomCursorActive === wantCustom) return;
 		this.isCustomCursorActive = wantCustom;
 
-		const mouse = this.runtime.mouse as unknown as {
-			setCursorStyle?: (style: string) => void;
-		} | undefined;
-		mouse?.setCursorStyle?.(visible ? "default" : "none");
+		const mouse = this.runtime.mouse;
+		if (mouse && typeof mouse.setCursorStyle === "function") {
+			mouse.setCursorStyle(visible ? "default" : "none");
+		}
 	}
 
 	// --- Пули ---
 
-	private updateBullets(dt: number): void {
+	updateBullets(dt) {
 		if (this.bullets.length === 0) return;
 
 		const bulletObstacles = getObstaclesByTag(this.runtime, Config.CollisionTags.Bullet);
@@ -596,7 +560,7 @@ export class WeaponSystem {
 		}
 	}
 
-	private isHittingObstacle(bullet: IWorldInstance, obstacles: IWorldInstance[]): boolean {
+	isHittingObstacle(bullet, obstacles) {
 		for (const obs of obstacles) {
 			if (bullet.testOverlap(obs)) {
 				return true;
@@ -605,7 +569,7 @@ export class WeaponSystem {
 		return false;
 	}
 
-	private destroyBulletAt(index: number): void {
+	destroyBulletAt(index) {
 		const [b] = this.bullets.splice(index, 1);
 		if (b && !b.destroyed) {
 			b.destroyed = true;
@@ -613,7 +577,7 @@ export class WeaponSystem {
 		}
 	}
 
-	private clearAllBullets(): void {
+	clearAllBullets() {
 		const list = this.bullets;
 		this.bullets = [];
 		for (const b of list) {
@@ -624,21 +588,13 @@ export class WeaponSystem {
 		}
 	}
 
-	private getObjectClass(name: string): {
-		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-		getFirstInstance?: () => IWorldInstance | null;
-	} | null {
-		const map = this.runtime.objects as unknown as Record<string, unknown>;
+	getObjectClass(name) {
+		const map = this.runtime.objects;
 		const cls = map[name];
-		return cls && typeof cls === "object"
-			? (cls as {
-					createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-					getFirstInstance?: () => IWorldInstance | null;
-			  })
-			: null;
+		return cls && typeof cls === "object" ? cls : null;
 	}
 
-	private getFirstObject(name: string): IWorldInstance | null {
+	getFirstObject(name) {
 		const cls = this.getObjectClass(name);
 		if (!cls || typeof cls.getFirstInstance !== "function") return null;
 		return cls.getFirstInstance();

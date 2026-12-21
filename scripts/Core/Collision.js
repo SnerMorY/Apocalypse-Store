@@ -1,27 +1,6 @@
-import { Config } from "./Config.ts";
+import { Config } from "./Config.js";
 
-export type CollisionTag = (typeof Config.CollisionTags)[keyof typeof Config.CollisionTags];
-
-export interface BoxBounds {
-	left: number;
-	right: number;
-	top: number;
-	bottom: number;
-}
-
-export interface SoftCollisionConfig {
-	RadiusFactor: number;
-	SoftPenetrationLimit: number;
-	SoftPushStiffness: number;
-	CollisionIterations: number;
-}
-
-export interface Velocity2D {
-	x: number;
-	y: number;
-}
-
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
@@ -30,27 +9,24 @@ function clamp(value: number, min: number, max: number): number {
  * Если в проекте есть Family "Obstacle" — берёт из него (быстрее),
  * иначе сканирует слой Main.
  */
-export function getObstaclesByTag(runtime: IRuntime, tag: CollisionTag): IWorldInstance[] {
-	const objectsMap = runtime.objects as unknown as Record<
-		string,
-		{ instances?: () => Iterable<unknown> } | undefined
-	>;
+export function getObstaclesByTag(runtime, tag) {
+	const objectsMap = runtime.objects;
 
 	// Быстрый путь: если в проекте создано Family "Obstacle"
 	const obstacleFamily = objectsMap[Config.ObstacleFamilyName];
 	if (obstacleFamily && typeof obstacleFamily.instances === "function") {
-		const result: IWorldInstance[] = [];
+		const result = [];
 		for (const raw of obstacleFamily.instances()) {
-			const inst = raw as Partial<IWorldInstance>;
+			const inst = raw;
 			if (typeof inst.hasTags === "function" && inst.hasTags(tag)) {
-				result.push(inst as IWorldInstance);
+				result.push(inst);
 			}
 		}
 		if (tag === Config.CollisionTags.Player) {
 			const barricades = objectsMap[Config.Barricades.HitboxObjectName];
 			if (barricades && typeof barricades.instances === "function") {
 				for (const raw of barricades.instances()) {
-					result.push(raw as IWorldInstance);
+					result.push(raw);
 				}
 			}
 		}
@@ -59,20 +35,20 @@ export function getObstaclesByTag(runtime: IRuntime, tag: CollisionTag): IWorldI
 
 	// Фоллбэк: если Family нет, перебираем объекты на слое Main
 	const mainLayer = runtime.layout.getLayer(Config.Layers.Main);
-	const unique = new Set<IWorldInstance>();
+	const unique = new Set();
 
 	for (const objClass of Object.values(objectsMap)) {
 		if (!objClass || typeof objClass.instances !== "function") continue;
 
 		for (const raw of objClass.instances()) {
-			const inst = raw as Partial<IWorldInstance>;
+			const inst = raw;
 			if (
 				inst &&
 				typeof inst.hasTags === "function" &&
 				inst.layer === mainLayer &&
 				inst.hasTags(tag)
 			) {
-				unique.add(inst as IWorldInstance);
+				unique.add(inst);
 			}
 		}
 	}
@@ -80,7 +56,7 @@ export function getObstaclesByTag(runtime: IRuntime, tag: CollisionTag): IWorldI
 	return Array.from(unique);
 }
 
-export function getBounds(inst: IWorldInstance): BoxBounds {
+export function getBounds(inst) {
 	if (typeof inst.getBoundingBox === "function") {
 		const b = inst.getBoundingBox();
 		return {
@@ -106,12 +82,12 @@ export function getBounds(inst: IWorldInstance): BoxBounds {
  * Если передать velocity, дополнительно гасит скорость в стену, сохраняя скольжение.
  */
 export function resolveSoftCollisions(
-	hitbox: IWorldInstance,
-	obstacles: IWorldInstance[],
-	cfg: SoftCollisionConfig,
-	dt: number,
-	velocity?: Velocity2D
-): void {
+	hitbox,
+	obstacles,
+	cfg,
+	dt,
+	velocity
+) {
 	if (obstacles.length === 0) return;
 
 	const radius = Math.min(hitbox.width, hitbox.height) * cfg.RadiusFactor;

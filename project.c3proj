@@ -298,8 +298,8 @@
 		"script": {
 			"items": [
 				{
-					"name": "Main.ts",
-					"type": "application/typescript",
+					"name": "Main.js",
+					"type": "application/javascript",
 					"sid": 284664476152462,
 					"script-info": {
 						"purpose": "main"
@@ -310,24 +310,24 @@
 				{
 					"items": [
 						{
-							"name": "GameState.ts",
-							"type": "application/typescript",
+							"name": "GameState.js",
+							"type": "application/javascript",
 							"sid": 566662242445786,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "Config.ts",
-							"type": "application/typescript",
+							"name": "Config.js",
+							"type": "application/javascript",
 							"sid": 826528690033505,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "Collision.ts",
-							"type": "application/typescript",
+							"name": "Collision.js",
+							"type": "application/javascript",
 							"sid": 378323233957213,
 							"script-info": {
 								"purpose": "none"
@@ -340,48 +340,48 @@
 				{
 					"items": [
 						{
-							"name": "Player.ts",
-							"type": "application/typescript",
+							"name": "Player.js",
+							"type": "application/javascript",
 							"sid": 931206593252310,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "Zombies.ts",
-							"type": "application/typescript",
+							"name": "Zombies.js",
+							"type": "application/javascript",
 							"sid": 953889015695367,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "Waves.ts",
-							"type": "application/typescript",
+							"name": "Waves.js",
+							"type": "application/javascript",
 							"sid": 456239493220647,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "DraftCards.ts",
-							"type": "application/typescript",
+							"name": "DraftCards.js",
+							"type": "application/javascript",
 							"sid": 650999483802440,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "Weapon.ts",
-							"type": "application/typescript",
+							"name": "Weapon.js",
+							"type": "application/javascript",
 							"sid": 901400300127486,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "Barricades.ts",
-							"type": "application/typescript",
+							"name": "Barricades.js",
+							"type": "application/javascript",
 							"sid": 180795586806825,
 							"script-info": {
 								"purpose": "none"
@@ -394,48 +394,48 @@
 				{
 					"items": [
 						{
-							"name": "UiManager.ts",
-							"type": "application/typescript",
+							"name": "UiManager.js",
+							"type": "application/javascript",
 							"sid": 170570296695552,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "MenuUi.ts",
-							"type": "application/typescript",
+							"name": "MenuUi.js",
+							"type": "application/javascript",
 							"sid": 148942523008502,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "HudUi.ts",
-							"type": "application/typescript",
+							"name": "HudUi.js",
+							"type": "application/javascript",
 							"sid": 713757674102283,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "DraftUi.ts",
-							"type": "application/typescript",
+							"name": "DraftUi.js",
+							"type": "application/javascript",
 							"sid": 196345705838970,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "PauseUi.ts",
-							"type": "application/typescript",
+							"name": "PauseUi.js",
+							"type": "application/javascript",
 							"sid": 884102377126058,
 							"script-info": {
 								"purpose": "none"
 							}
 						},
 						{
-							"name": "VictoryUi.ts",
-							"type": "application/typescript",
+							"name": "VictoryUi.js",
+							"type": "application/javascript",
 							"sid": 728394610582734,
 							"script-info": {
 								"purpose": "none"
