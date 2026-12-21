@@ -98,9 +98,10 @@
 			{
 				"items": [
 					"PlayerHitbox",
-					"PlayerSprite",
+					"PlayerSprite_MAIN",
 					"Camera",
-					"PlayerDust"
+					"PlayerDust",
+					"PlayerSprite"
 				],
 				"subfolders": [
 					{
@@ -169,7 +170,9 @@
 						"items": [
 							"BarricadePrompt",
 							"BarricadeRepairBar",
-							"BarricadeSplinters"
+							"BarricadeSplinters",
+							"BarricadeRepairBg",
+							"BarricadeSkillPrompt"
 						],
 						"subfolders": [],
 						"name": "Barricades"
@@ -199,7 +202,10 @@
 				"name": "Ui"
 			},
 			{
-				"items": [],
+				"items": [
+					"ZombieHpBarBg",
+					"ZombieHpBarFill"
+				],
 				"subfolders": [
 					{
 						"items": [
@@ -212,12 +218,19 @@
 					},
 					{
 						"items": [
-							"Runner",
 							"Zombie",
-							"Boss"
+							"Boss",
+							"Runner"
 						],
 						"subfolders": [],
 						"name": "Instances"
+					},
+					{
+						"items": [
+							"BloodSplatter"
+						],
+						"subfolders": [],
+						"name": "Particles"
 					}
 				],
 				"name": "Zombies"

@@ -461,6 +461,7 @@ export class WeaponSystem {
 		);
 		inst.angle = Math.random() * Math.PI * 2;
 		inst.opacity = 0.9;
+		inst.zElevation = -0.5;
 
 		this.shells.push({
 			instance: inst,

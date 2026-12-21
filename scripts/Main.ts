@@ -43,6 +43,10 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 		draftSystem,
 	];
 
+	barricadesSystem.setOnPlankNailed((x, y, radius, force) => {
+		zombieSystem.pushZombiesFrom(x, y, radius, force);
+	});
+
 	gameState.subscribe(({ previous, current }) => {
 		console.log(`[FSM] ${previous} -> ${current} | timeScale=${runtime.timeScale}`);
 

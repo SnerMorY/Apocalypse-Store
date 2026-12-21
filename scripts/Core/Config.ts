@@ -81,23 +81,37 @@ export const Config = {
 		Smoothness: 6,
 	},
 
-	Barricades: {
+Barricades: {
 		HitboxObjectName: "BarricadeHitbox",
 		PlankObjectName: "BarricadePlank",
 		RepairBarObjectName: "BarricadeRepairBar",
+		RepairBgObjectName: "BarricadeRepairBg",
+		SkillPromptObjectName: "BarricadeSkillPrompt",
 		PromptObjectName: "BarricadePrompt",
 		SplintersObjectName: "BarricadeSplinters",
 		PlanksCount: 3,
-		MaxHp: 150,
-		RepairTimePerPlank: 1.2,
+		MaxHp: 210,
+		RepairTimePerPlank: 1.8,
 		RepairRadius: 65,
+		RepairDecayDuration: 2.2, // За сколько сек прогресс плавно остывает, если отпустить E
+		RepairBarPaddingX: 3,     // Внутренний отступ заполнителя от краёв подложки по X (px)
+		RepairBarPaddingY: 2,     // Внутренний отступ заполнителя от краёв подложки по Y (px)
+		SkillMinProgress: 0.3,    // Минимальный прогресс для рандомного скилл-чека (30%)
+		SkillMaxProgress: 0.72,   // Максимальный прогресс для рандомного скилл-чека (72%)
+		SkillWindowDuration: 0.5, // Сколько секунд даётся на нажатие [SPACE]
+		SkillBonusHpFactor: 0.25, // +25% доп. прочности к доске за идеальное попадание
+		ComboSpeedSteps: [1.0, 1.35, 1.75], // Ускорение 1-й, 2-й и 3-й доски подряд
+		ComboWindow: 3.5,         // Сколько сек держится серия починки
+		NailPushRadius: 95,       // Радиус отброса зомби от окна при прибитии доски
+		NailPushForce: 220,       // Обычный отброс при прибитии
+		SkillPushForce: 380,      // Усиленный отброс при идеальном попадании [SPACE]
 		ZombieHitCooldown: 0.5,
 		ZombieHitDamage: 12.5,
-		PlankMaxTiltDeg: 4,     // Лёгкий случайный наклон досок (±4°)
-		HitShakeDuration: 0.09, // Длительность тряски досок при ударе зомби
-		HitShakeMagnitude: 3,   // Амплитуда тряски досок (px)
-		NailPopDuration: 0.14,  // Длительность «прибивания» доски
-		NailPopScale: 1.32,     // Начальное увеличение доски в момент прибивания
+		PlankMaxTiltDeg: 4,
+		HitShakeDuration: 0.09,
+		HitShakeMagnitude: 3,
+		NailPopDuration: 0.14,
+		NailPopScale: 1.32,
 		BreakCameraShake: { magnitude: 3, duration: 0.08 },
 	},
 
@@ -143,17 +157,36 @@ export const Config = {
 		Debug: false, // Включает логи Pathfinding в консоль (F12)
 	},
 
-	// Эффект крови при попадании в зомби
+	// Эффект крови при попадании в зомби (брызги + пятна на полу)
 	Blood: {
-		ParticlesPerHit: 7,
-		MinSpeed: 60,
-		MaxSpeed: 180,
-		MinLife: 0.25,
-		MaxLife: 0.5,
-		Gravity: 400,
-		Drag: 4.0,
-		BaseSize: 5,
-		SpreadRad: 2.8, // радианы (~160°) разброс вокруг угла попадания
+		ObjectName: "BloodSplatter", // Фолбэк на ShellCasing, если спрайт ещё не создан
+		ParticlesPerHit: 5,
+		MaxParticles: 120,           // Лимит пятен на полу, чтобы не проседал FPS
+		MinSpeed: 90,
+		MaxSpeed: 220,
+		Drag: 5,                    // Быстрое торможение об пол (~0.2 с)
+		StayMin: 5.5,                // Сколько секунд пятно лежит на полу (мин)
+		StayMax: 9.0,                // Сколько секунд пятно лежит на полу (макс)
+		FadeDuration: 1.5,           // Плавное исчезновение в конце
+		BaseSize: 7,
+		SpreadRad: 2.8,              // Разброс конуса брызг по направлению выстрела
+	},
+
+	// Кастомный HP-бар над зомби
+	ZombieHpBar: {
+		BgObjectName: "ZombieHpBarBg",     // Подложка (Origin: центр)
+		FillObjectName: "ZombieHpBarFill", // Заполнитель (Origin: слева по центру)
+		Width: 36,                         // Итоговая ширина подложки в игре (px)
+		Height: 6,                         // Итоговая высота подложки в игре (px)
+		BossWidth: 64,
+		BossHeight: 9,
+		InnerPaddingX: 2,                  // Отступ заполнителя от краёв подложки по X (px)
+		InnerPaddingY: 1.5,                // Отступ заполнителя от краёв подложки по Y (px)
+		OffsetY: 12,                       // Отступ над спрайтом зомби
+		ShowDuration: 2.5,                 // Сколько секунд бар виден после последнего попадания
+		FadeDuration: 0.4,                 // Плавное исчезновение (сек)
+		MaxOpacity: 0.85,                  // Полупрозрачность, чтобы не резал глаз
+		TintFillByHp: true,                // false — если нарисовал свой цветной заполнитель
 	},
 
 	// Виды зомби (добавили spawnerName и босса)

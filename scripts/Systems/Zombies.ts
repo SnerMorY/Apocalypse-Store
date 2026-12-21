@@ -32,8 +32,9 @@ interface BloodParticle {
 	vx: number;
 	vy: number;
 	life: number;
-	maxLife: number;
-	rotSpeed: number;
+	fadeDuration: number;
+	baseOpacity: number;
+	settled: boolean;
 }
 
 interface ZombieEntity {
@@ -43,6 +44,7 @@ interface ZombieEntity {
 	baseWidth: number;
 	baseHeight: number;
 	hp: number;
+	maxHp: number;
 	speed: number;
 	damage: number;
 	targetType: ZombieTargetType;
@@ -68,10 +70,24 @@ interface ZombieEntity {
 	pathNodes: PathNodePoint[];
 	pathIndex: number;
 
-	// HP-бар
-	hpBar: IWorldInstance | null;
-	hpBarFullWidth: number;
-	maxHp: number;
+	// Кастомный HP-бар
+	hpBarBg: IWorldInstance | null;
+	hpBarFill: IWorldInstance | null;
+	hpBarWidth: number;
+	hpBarHeight: number;
+	hpBarFillWidth: number;
+	hpBarFillHeight: number;
+	hpBarDisplayRatio: number;
+	hpBarShowTimer: number;
+	hpBarOpacity: number;
+}
+
+function clamp(value: number, min: number, max: number): number {
+	return Math.max(min, Math.min(max, value));
+}
+
+function lerp(start: number, end: number, t: number): number {
+	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class ZombieSystem {
@@ -85,7 +101,7 @@ export class ZombieSystem {
 	private zombieIdCounter: number = 0;
 	private onZombieKilledCallback?: (type: ZombieTypeId) => void;
 
-	// Частицы крови
+	// Пятна крови на полу
 	private bloodParticles: BloodParticle[] = [];
 	private bloodSpriteClass: {
 		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
@@ -125,6 +141,7 @@ export class ZombieSystem {
 
 	public reset(): void {
 		for (const entity of this.zombies.values()) {
+			this.destroyHpBar(entity);
 			try {
 				entity.instance.destroy();
 			} catch {
@@ -154,6 +171,13 @@ export class ZombieSystem {
 		const instance = spriteClass.createInstance(Config.Layers.Main, x, y);
 		const id = ++this.zombieIdCounter;
 
+		const hpCfg = Config.ZombieHpBar;
+		const isBoss = type === "Boss";
+		const barWidth = isBoss ? hpCfg.BossWidth : hpCfg.Width;
+		const barHeight = isBoss ? hpCfg.BossHeight : hpCfg.Height;
+		const fillWidth = Math.max(2, barWidth - hpCfg.InnerPaddingX * 2);
+		const fillHeight = Math.max(1, barHeight - hpCfg.InnerPaddingY * 2);
+
 		const entity: ZombieEntity = {
 			id,
 			type,
@@ -161,6 +185,7 @@ export class ZombieSystem {
 			baseWidth: instance.width,
 			baseHeight: instance.height,
 			hp: stats.hp,
+			maxHp: stats.hp,
 			speed: stats.speed,
 			damage: stats.damage,
 			targetType: stats.targetType,
@@ -181,27 +206,18 @@ export class ZombieSystem {
 			pathNodes: [],
 			pathIndex: 0,
 
-			hpBar: null,
-			hpBarFullWidth: 32,
-			maxHp: stats.hp,
+			hpBarBg: null,
+			hpBarFill: null,
+			hpBarWidth: barWidth,
+			hpBarHeight: barHeight,
+			hpBarFillWidth: fillWidth,
+			hpBarFillHeight: fillHeight,
+			hpBarDisplayRatio: 1,
+			hpBarShowTimer: 0,
+			hpBarOpacity: isBoss ? hpCfg.MaxOpacity : 0,
 		};
 
-		// Создаём HP-бар над зомби
-		let hpBar: IWorldInstance | null = null;
-		let hpBarFullWidth = 32;
-		const barClass = objectsMap[Config.Barricades.RepairBarObjectName];
-		if (barClass && typeof barClass.createInstance === "function") {
-			hpBar = barClass.createInstance(Config.Layers.Main, x, y - entity.baseHeight * 0.5 - 8);
-			hpBarFullWidth = hpBar.width;
-			hpBar.height = Math.max(2, hpBar.height * 0.12);
-			hpBar.width = hpBarFullWidth;
-			hpBar.colorRgb = [0.2, 0.9, 0.2];
-		}
-
-		entity.hpBar = hpBar;
-		entity.hpBarFullWidth = hpBarFullWidth;
-		entity.maxHp = stats.hp;
-
+		this.createHpBar(entity, x, y);
 		this.zombies.set(instance, entity);
 
 		if (Config.ZombieMotion.Debug) {
@@ -226,6 +242,7 @@ export class ZombieSystem {
 
 		entity.hp -= damage;
 		entity.hitFlashTimer = Config.ZombieMotion.HitFlashDuration;
+		entity.hpBarShowTimer = Config.ZombieHpBar.ShowDuration;
 
 		entity.knockVx += Math.cos(hitAngle) * knockback * 10;
 		entity.knockVy += Math.sin(hitAngle) * knockback * 10;
@@ -235,7 +252,6 @@ export class ZombieSystem {
 			Config.CameraShake.ZombieHit.duration
 		);
 
-		// Спавним кровь в точке попадания
 		this.spawnBlood(instance.x, instance.y, hitAngle);
 
 		if (entity.hp <= 0) {
@@ -246,7 +262,6 @@ export class ZombieSystem {
 	}
 
 	public update(dt: number): void {
-		// Частицы крови обновляем всегда (чтобы дозатухли даже после смерти всех зомби)
 		this.updateBlood(dt);
 
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_DRAFT", "WAVE_PREP")) return;
@@ -278,6 +293,126 @@ export class ZombieSystem {
 			}
 		}
 	}
+
+	// --- Кастомный HP-бар ---
+
+	private createHpBar(entity: ZombieEntity, x: number, y: number): void {
+		const cfg = Config.ZombieHpBar;
+		const objectsMap = this.runtime.objects as unknown as Record<
+			string,
+			{ createInstance?: (layer: string, x: number, y: number) => IWorldInstance } | undefined
+		>;
+
+		const bgClass = objectsMap[cfg.BgObjectName];
+		const fillClass = objectsMap[cfg.FillObjectName];
+		if (
+			!bgClass ||
+			typeof bgClass.createInstance !== "function" ||
+			!fillClass ||
+			typeof fillClass.createInstance !== "function"
+		) {
+			return;
+		}
+
+		const barY = y - entity.baseHeight * 0.5 - cfg.OffsetY;
+		const fillLeftX = x - entity.hpBarFillWidth * 0.5;
+
+		// Подложка (Origin: центр)
+		const bg = bgClass.createInstance(Config.Layers.Main, x, barY);
+		bg.width = entity.hpBarWidth;
+		bg.height = entity.hpBarHeight;
+		bg.opacity = entity.hpBarOpacity;
+
+		// Заполнитель (Origin: слева по центру)
+		const fill = fillClass.createInstance(Config.Layers.Main, fillLeftX, barY);
+		fill.width = entity.hpBarFillWidth;
+		fill.height = entity.hpBarFillHeight;
+		fill.opacity = entity.hpBarOpacity;
+
+		if (cfg.TintFillByHp) {
+			fill.colorRgb = [0.28, 0.88, 0.38];
+		}
+
+		const visible = entity.hpBarOpacity > 0.01;
+		bg.isVisible = visible;
+		fill.isVisible = visible;
+
+		entity.hpBarBg = bg;
+		entity.hpBarFill = fill;
+	}
+
+	private updateHpBar(entity: ZombieEntity, dt: number): void {
+		if (!entity.hpBarBg || !entity.hpBarFill) return;
+
+		const cfg = Config.ZombieHpBar;
+		const isBoss = entity.type === "Boss";
+
+		// Таймер видимости после последнего попадания (у Босса виден всегда)
+		let targetOpacity = 0;
+		if (isBoss) {
+			targetOpacity = cfg.MaxOpacity;
+		} else if (entity.hpBarShowTimer > 0) {
+			entity.hpBarShowTimer = Math.max(0, entity.hpBarShowTimer - dt);
+			targetOpacity = cfg.MaxOpacity;
+		}
+
+		// Плавное появление (быстрое) и затухание (по FadeDuration)
+		if (targetOpacity > entity.hpBarOpacity) {
+			entity.hpBarOpacity = lerp(entity.hpBarOpacity, targetOpacity, 1 - Math.exp(-20 * dt));
+		} else if (targetOpacity < entity.hpBarOpacity) {
+			const fadeStep = cfg.FadeDuration > 0 ? (cfg.MaxOpacity / cfg.FadeDuration) * dt : cfg.MaxOpacity;
+			entity.hpBarOpacity = Math.max(targetOpacity, entity.hpBarOpacity - fadeStep);
+		}
+
+		const isVisible = entity.hpBarOpacity > 0.01;
+		entity.hpBarBg.isVisible = isVisible;
+		entity.hpBarFill.isVisible = isVisible;
+		if (!isVisible) return;
+
+		// Плавное уменьшение полоски HP
+		const actualRatio = clamp(entity.hp / entity.maxHp, 0, 1);
+		entity.hpBarDisplayRatio = lerp(
+			entity.hpBarDisplayRatio,
+			actualRatio,
+			1 - Math.exp(-16 * dt)
+		);
+
+		const z = entity.instance;
+		const barY = z.y - entity.baseHeight * 0.5 - cfg.OffsetY;
+		const fillLeftX = z.x - entity.hpBarFillWidth * 0.5;
+
+		entity.hpBarBg.x = z.x;
+		entity.hpBarBg.y = barY;
+		entity.hpBarBg.opacity = entity.hpBarOpacity;
+
+		entity.hpBarFill.x = fillLeftX;
+		entity.hpBarFill.y = barY;
+		entity.hpBarFill.width = Math.max(0.5, entity.hpBarFillWidth * entity.hpBarDisplayRatio);
+		entity.hpBarFill.opacity = entity.hpBarOpacity;
+
+		if (cfg.TintFillByHp) {
+			if (actualRatio > 0.55) {
+				entity.hpBarFill.colorRgb = [0.28, 0.88, 0.38];
+			} else if (actualRatio > 0.25) {
+				entity.hpBarFill.colorRgb = [1, 0.78, 0.15];
+			} else {
+				entity.hpBarFill.colorRgb = [1, 0.22, 0.22];
+			}
+		}
+	}
+
+	private destroyHpBar(entity: ZombieEntity): void {
+		if (entity.hpBarBg) {
+			try { entity.hpBarBg.destroy(); } catch {}
+			entity.hpBarBg = null;
+		}
+		if (entity.hpBarFill) {
+			try { entity.hpBarFill.destroy(); } catch {}
+			entity.hpBarFill = null;
+		}
+	}
+
+	// --- Движение и бой ---
 
 	private resolveTargetPosition(
 		entity: ZombieEntity,
@@ -330,7 +465,6 @@ export class ZombieSystem {
 				const desiredX = dx / dist;
 				const desiredY = dy / dist;
 
-				// 1. Инерция поворота
 				if (entity.dirX === 0 && entity.dirY === 0) {
 					entity.dirX = desiredX;
 					entity.dirY = desiredY;
@@ -346,7 +480,6 @@ export class ZombieSystem {
 					}
 				}
 
-				// 2. Пошатывание и «хромота»
 				entity.wobblePhase += entity.wobbleFreq * dt;
 				const wobble = Math.sin(entity.wobblePhase) * motion.WobbleStrength;
 				const speedPulse = 1 + Math.sin(entity.wobblePhase * 2) * motion.SpeedPulseStrength;
@@ -368,7 +501,6 @@ export class ZombieSystem {
 			}
 		}
 
-		// 3. Импульс отбрасывания
 		moveX += entity.knockVx * dt;
 		moveY += entity.knockVy * dt;
 
@@ -379,7 +511,6 @@ export class ZombieSystem {
 		z.x += moveX;
 		z.y += moveY;
 
-		// 4. Мягкие/жёсткие коллизии
 		resolveSoftCollisions(z, obstacles, motion, dt);
 	}
 
@@ -410,23 +541,25 @@ export class ZombieSystem {
 		}
 	}
 
+	/** Отбрасывает всех зомби в радиусе от точки (при прибитии доски баррикады) */
+	public pushZombiesFrom(x: number, y: number, radius: number, force: number): void {
+		for (const entity of this.zombies.values()) {
+			const dx = entity.instance.x - x;
+			const dy = entity.instance.y - y;
+			const dist = Math.hypot(dx, dy);
+			if (dist > radius) continue;
+
+			const angle = dist > 0.001 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
+			const falloff = 1 - (dist / radius) * 0.4;
+			entity.knockVx += Math.cos(angle) * force * falloff;
+			entity.knockVy += Math.sin(angle) * force * falloff;
+		}
+	}
+
 	private updateVisuals(entity: ZombieEntity, target: PathNodePoint | null, dt: number): void {
 		const z = entity.instance;
 
-		// Обновляем HP-бар: позиция над зомби + ширина по HP
-		if (entity.hpBar) {
-			entity.hpBar.x = z.x;
-			entity.hpBar.y = z.y - entity.baseHeight * 0.5 - 8;
-			const hpRatio = Math.max(0, entity.hp / entity.maxHp);
-			entity.hpBar.width = Math.max(2, entity.hpBarFullWidth * hpRatio);
-			if (hpRatio > 0.6) {
-				entity.hpBar.colorRgb = [0.2, 0.9, 0.2];
-			} else if (hpRatio > 0.3) {
-				entity.hpBar.colorRgb = [1, 0.8, 0.1];
-			} else {
-				entity.hpBar.colorRgb = [1, 0.2, 0.2];
-			}
-		}
+		this.updateHpBar(entity, dt);
 
 		if (entity.dirX !== 0 || entity.dirY !== 0) {
 			z.angle = Math.atan2(entity.dirY, entity.dirX);
@@ -443,8 +576,6 @@ export class ZombieSystem {
 
 			z.colorRgb = [1, 0.3, 0.3];
 			z.opacity = 0.85;
-
-			// Лёгкое сжатие/импульс при попадании
 			z.width = entity.baseWidth * (1 - flashRatio * 0.12);
 			z.height = entity.baseHeight * (1 + flashRatio * 0.14);
 		} else {
@@ -466,12 +597,110 @@ export class ZombieSystem {
 
 	private killZombie(entity: ZombieEntity): void {
 		this.zombies.delete(entity.instance);
-		if (entity.hpBar) {
-			try { entity.hpBar.destroy(); } catch {}
-			entity.hpBar = null;
-		}
+		this.destroyHpBar(entity);
 		try { entity.instance.destroy(); } catch {}
 		this.onZombieKilledCallback?.(entity.type);
+	}
+
+	// --- Эффект крови (брызги + пятна на полу) ---
+
+	private spawnBlood(x: number, y: number, hitAngle: number): void {
+		const cfg = Config.Blood;
+
+		if (!this.bloodSpriteClass) {
+			const map = this.runtime.objects as unknown as Record<string, unknown>;
+			const cls = (map[cfg.ObjectName] ?? map["ShellCasing"]) as
+				| { createInstance?: (layer: string, x: number, y: number) => IWorldInstance }
+				| undefined;
+			if (cls && typeof cls.createInstance === "function") {
+				this.bloodSpriteClass = cls;
+			} else {
+				return;
+			}
+		}
+
+		for (let i = 0; i < cfg.ParticlesPerHit; i++) {
+			if (this.bloodParticles.length >= cfg.MaxParticles) {
+				const oldest = this.bloodParticles.shift();
+				if (oldest) {
+					try { oldest.instance.destroy(); } catch {}
+				}
+			}
+
+			const inst = this.bloodSpriteClass.createInstance!(
+				Config.Layers.Main,
+				x + (Math.random() - 0.5) * 6,
+				y + (Math.random() - 0.5) * 6
+			);
+
+			const angle = hitAngle + (Math.random() - 0.5) * cfg.SpreadRad;
+			const speed = cfg.MinSpeed + Math.random() * (cfg.MaxSpeed - cfg.MinSpeed);
+			const stayTime = cfg.StayMin + Math.random() * (cfg.StayMax - cfg.StayMin);
+			const size = cfg.BaseSize * (0.65 + Math.random() * 0.85);
+			const baseOpacity = 0.72 + Math.random() * 0.2;
+
+			inst.width = size * (0.9 + Math.random() * 0.5);
+			inst.height = size * (0.65 + Math.random() * 0.4);
+			inst.angle = angle;
+			inst.colorRgb = [
+				0.55 + Math.random() * 0.25,
+				0.02 + Math.random() * 0.04,
+				0.02 + Math.random() * 0.04,
+			];
+			inst.opacity = baseOpacity;
+			inst.zElevation = -1;
+
+			this.bloodParticles.push({
+				instance: inst,
+				vx: Math.cos(angle) * speed,
+				vy: Math.sin(angle) * speed,
+				life: stayTime + cfg.FadeDuration,
+				fadeDuration: cfg.FadeDuration,
+				baseOpacity,
+				settled: false,
+			});
+		}
+	}
+
+	private updateBlood(dt: number): void {
+		if (this.bloodParticles.length === 0) return;
+
+		const drag = Math.exp(-Config.Blood.Drag * dt);
+
+		for (let i = this.bloodParticles.length - 1; i >= 0; i--) {
+			const p = this.bloodParticles[i];
+			p.life -= dt;
+
+			if (p.life <= 0) {
+				try { p.instance.destroy(); } catch {}
+				this.bloodParticles.splice(i, 1);
+				continue;
+			}
+
+			if (!p.settled) {
+				p.vx *= drag;
+				p.vy *= drag;
+				p.instance.x += p.vx * dt;
+				p.instance.y += p.vy * dt;
+
+				if (Math.hypot(p.vx, p.vy) < 8) {
+					p.vx = 0;
+					p.vy = 0;
+					p.settled = true;
+				}
+			}
+
+			if (p.life < p.fadeDuration) {
+				p.instance.opacity = (p.life / p.fadeDuration) * p.baseOpacity;
+			}
+		}
+	}
+
+	private clearBlood(): void {
+		for (const p of this.bloodParticles) {
+			try { p.instance.destroy(); } catch {}
+		}
+		this.bloodParticles = [];
 	}
 
 	// --- Работа с Pathfinding ---
@@ -496,7 +725,6 @@ export class ZombieSystem {
 
 		entity.isFindingPath = true;
 
-		// Регистрируем Family "Obstacle" как препятствие для Pathfinding (если Obstacles = Custom)
 		const objectsMap = this.runtime.objects as unknown as Record<string, unknown>;
 		const obstacleClass = objectsMap[Config.ObstacleFamilyName];
 
@@ -586,90 +814,6 @@ export class ZombieSystem {
 		}
 
 		return null;
-	}
-
-	// --- Эффект крови ---
-
-	private spawnBlood(x: number, y: number, hitAngle: number): void {
-		if (!this.bloodSpriteClass) {
-			const map = this.runtime.objects as unknown as Record<string, unknown>;
-			const cls = map["ShellCasing"] as {
-				createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-			} | undefined;
-			if (cls && typeof cls.createInstance === "function") {
-				this.bloodSpriteClass = cls;
-			} else {
-				return;
-			}
-		}
-
-		const cfg = Config.Blood;
-		const count = cfg.ParticlesPerHit;
-
-		for (let i = 0; i < count; i++) {
-			const inst = this.bloodSpriteClass.createInstance!(Config.Layers.Main, x, y);
-
-			// Кровь летит назад от направления выстрела (отражение) + случайный разброс
-			const randomAngle = hitAngle + Math.PI + (Math.random() - 0.5) * cfg.SpreadRad;
-			const speed = cfg.MinSpeed + Math.random() * (cfg.MaxSpeed - cfg.MinSpeed);
-
-			const life = cfg.MinLife + Math.random() * (cfg.MaxLife - cfg.MinLife);
-			const size = cfg.BaseSize * (0.6 + Math.random() * 0.8);
-
-			inst.width = size;
-			inst.height = size * (0.5 + Math.random() * 0.5);
-			inst.angle = Math.random() * Math.PI * 2;
-			inst.colorRgb = [0.75 + Math.random() * 0.25, 0.02 + Math.random() * 0.06, 0.02 + Math.random() * 0.04];
-			inst.opacity = 1;
-
-			this.bloodParticles.push({
-				instance: inst,
-				vx: Math.cos(randomAngle) * speed,
-				vy: Math.sin(randomAngle) * speed - 30,
-				life,
-				maxLife: life,
-				rotSpeed: (Math.random() - 0.5) * 12,
-			});
-		}
-	}
-
-	private updateBlood(dt: number): void {
-		if (this.bloodParticles.length === 0) return;
-
-		const cfg = Config.Blood;
-		const drag = Math.exp(-cfg.Drag * dt);
-
-		for (let i = this.bloodParticles.length - 1; i >= 0; i--) {
-			const p = this.bloodParticles[i];
-			p.life -= dt;
-
-			if (p.life <= 0) {
-				try { p.instance.destroy(); } catch {}
-				this.bloodParticles.splice(i, 1);
-				continue;
-			}
-
-			// Гравитация + затухание скорости
-			p.vy += cfg.Gravity * dt;
-			p.vx *= drag;
-			p.vy *= drag;
-
-			p.instance.x += p.vx * dt;
-			p.instance.y += p.vy * dt;
-			p.instance.angle += p.rotSpeed * dt;
-
-			// Затухание: плавное исчезновение в последние 40% жизни
-			const fadeStart = 0.4;
-			const ratio = p.life / p.maxLife;
-			p.instance.opacity = ratio < fadeStart ? ratio / fadeStart : 1;
-		}
-	}
-
-	private clearBlood(): void {
-		for (const p of this.bloodParticles) {
-			try { p.instance.destroy(); } catch {}
-		}
-		this.bloodParticles = [];
 	}
 
 	private extractPathNodes(pf: IPathfindingBehavior): PathNodePoint[] {

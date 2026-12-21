@@ -12,8 +12,8 @@
 	],
 	"effectTypes": [],
 	"members": [
-		"Runner",
 		"Zombie",
-		"Boss"
+		"Boss",
+		"Runner"
 	]
 }
