@@ -1,81 +1,34 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { DraftCardDefinition, DraftSystem } from "../Systems/DraftCards.ts";
-
-interface TextTemplate {
-	exists: boolean;
-	offsetX: number;
-	offsetY: number;
-	width: number;
-	height: number;
-}
-
-interface CardTemplate {
-	baseY: number;
-	bgWidth: number;
-	bgHeight: number;
-	title: TextTemplate;
-	desc: TextTemplate;
-	rarity: TextTemplate;
-	category: TextTemplate;
-	stacks: TextTemplate;
-}
-
-interface CardSlot {
-	bg: IWorldInstance;
-	title: ITextInstance | null;
-	desc: ITextInstance | null;
-	rarity: ITextInstance | null;
-	category: ITextInstance | null;
-	stacks: ITextInstance | null;
-
-	rarityColor: [number, number, number];
-
-	baseY: number;
-	baseTitleY: number;
-	baseDescY: number;
-	baseRarityY: number;
-	baseCategoryY: number;
-	baseStacksY: number;
-	baseWidth: number;
-	baseHeight: number;
-
-	currentScale: number;
-	currentOffsetY: number;
-	wasHovered: boolean;
-}
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { DraftSystem } from "../Systems/DraftCards.js";
 
 const CARD_GAP = 40;
 
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class DraftUi {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private draftSystem: DraftSystem;
-
-	private template: CardTemplate | null = null;
-	private slots: CardSlot[] = [];
-	private timerFill: IWorldInstance | null = null;
-	private timerBaseWidth: number = 0;
-
-	private isConfirming: boolean = false;
-	private confirmTimer: number = 0;
-	private pendingSelectIndex: number = -1;
-
-	private appearElapsed: number = 0;
-	private isBound: boolean = false;
-
-	constructor(runtime: IRuntime, gameState: GameState, draftSystem: DraftSystem) {
+	constructor(runtime, gameState, draftSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.draftSystem = draftSystem;
+
+		this.template = null;
+		this.slots = [];
+		this.timerFill = null;
+		this.timerBaseWidth = 0;
+
+		this.isConfirming = false;
+		this.confirmTimer = 0;
+		this.pendingSelectIndex = -1;
+
+		this.appearElapsed = 0;
+		this.isBound = false;
 
 		this.bindInput();
 
@@ -91,7 +44,7 @@ export class DraftUi {
 	}
 
 	/** Считывает 1 карточку-шаблон, запоминает её вёрстку и очищает сцену */
-	public reset(): void {
+	reset() {
 		this.clearSlots();
 		this.appearElapsed = 0;
 		this.isConfirming = false;
@@ -102,7 +55,7 @@ export class DraftUi {
 		this.captureTemplateAndCleanup();
 	}
 
-	public update(realDt: number): void {
+	update(realDt) {
 		if (this.slots.length === 0) return;
 
 		if (this.isConfirming) {
@@ -129,7 +82,7 @@ export class DraftUi {
 
 	// --- Инициализация шаблона и спавн карточек ---
 
-	private cacheTimerBar(): void {
+	cacheTimerBar() {
 		const fill = this.runtime.objects.DraftTimerFill?.getFirstInstance() ?? null;
 		this.timerFill = fill;
 
@@ -139,12 +92,7 @@ export class DraftUi {
 		}
 	}
 
-	private captureTextTemplate(
-		bg: IWorldInstance,
-		objectName: string,
-		fallbackOffsetY: number,
-		fallbackHeight: number
-	): TextTemplate {
+	captureTextTemplate(bg, objectName, fallbackOffsetY, fallbackHeight) {
 		const inst = this.getFirstTextInstance(objectName);
 		return {
 			exists: Boolean(inst),
@@ -155,7 +103,7 @@ export class DraftUi {
 		};
 	}
 
-	private captureTemplateAndCleanup(): void {
+	captureTemplateAndCleanup() {
 		const bg = this.runtime.objects.DraftCardBg?.getFirstInstance();
 		if (!bg) {
 			console.warn('[DraftUi] Не найден шаблон "DraftCardBg" на слое UI_Draft!');
@@ -181,7 +129,7 @@ export class DraftUi {
 		this.destroyTemplateInstances();
 	}
 
-	private destroyTemplateInstances(): void {
+	destroyTemplateInstances() {
 		this.destroyAllInstances("DraftCardBg");
 		this.destroyAllInstances("DraftCardTitle");
 		this.destroyAllInstances("DraftCardDesc");
@@ -190,7 +138,7 @@ export class DraftUi {
 		this.destroyAllInstances("DraftCardStacks");
 	}
 
-	private spawnSlotsForCards(cards: DraftCardDefinition[]): void {
+	spawnSlotsForCards(cards) {
 		this.clearSlots();
 		if (!this.template || cards.length === 0) return;
 
@@ -203,7 +151,7 @@ export class DraftUi {
 			const card = cards[i];
 			const rarityCfg = Config.Draft.Rarities[card.rarity];
 			const categoryCfg = Config.Draft.Categories[card.category];
-			const rarityColor: [number, number, number] = [...rarityCfg.colorRgb];
+			const rarityColor = [...rarityCfg.colorRgb];
 			const stackLabel = this.draftSystem.getStackLabel(card);
 
 			const x = startX + i * (tpl.bgWidth + CARD_GAP);
@@ -224,7 +172,7 @@ export class DraftUi {
 				rarity.colorRgb = rarityColor;
 			}
 
-			const slot: CardSlot = {
+			const slot = {
 				bg,
 				title,
 				desc,
@@ -250,13 +198,7 @@ export class DraftUi {
 		}
 	}
 
-	private spawnTextField(
-		objectName: string,
-		tpl: TextTemplate,
-		cardX: number,
-		cardY: number,
-		text: string
-	): ITextInstance | null {
+	spawnTextField(objectName, tpl, cardX, cardY, text) {
 		if (!tpl.exists) return null;
 		const cls = this.getObjectClass(objectName);
 		if (!cls || typeof cls.createInstance !== "function") return null;
@@ -265,14 +207,14 @@ export class DraftUi {
 			Config.Layers.UiDraft,
 			cardX + tpl.offsetX,
 			cardY + tpl.offsetY
-		) as ITextInstance;
+		);
 		inst.width = tpl.width;
 		inst.height = tpl.height;
 		inst.text = text;
 		return inst;
 	}
 
-	private clearSlots(): void {
+	clearSlots() {
 		for (const slot of this.slots) {
 			try { slot.bg.destroy(); } catch {}
 			try { slot.title?.destroy(); } catch {}
@@ -286,7 +228,7 @@ export class DraftUi {
 
 	// --- Ввод ---
 
-	private bindInput(): void {
+	bindInput() {
 		if (this.isBound) return;
 		this.isBound = true;
 
@@ -307,7 +249,7 @@ export class DraftUi {
 		});
 	}
 
-	public triggerSelect(index: number): void {
+	triggerSelect(index) {
 		if (this.isConfirming) return;
 
 		const slot = this.slots[index];
@@ -324,7 +266,7 @@ export class DraftUi {
 
 	// --- Анимации и таймер ---
 
-	private onDraftOpened(cards: DraftCardDefinition[]): void {
+	onDraftOpened(cards) {
 		this.appearElapsed = 0;
 		this.isConfirming = false;
 		this.confirmTimer = 0;
@@ -332,7 +274,7 @@ export class DraftUi {
 		this.spawnSlotsForCards(cards);
 	}
 
-	private updateTimerBar(): void {
+	updateTimerBar() {
 		if (!this.timerFill || this.timerBaseWidth <= 0) return;
 
 		const total = Config.Draft.SelectionTime;
@@ -350,7 +292,7 @@ export class DraftUi {
 		}
 	}
 
-	private updateCardAnimations(realDt: number, isDraft: boolean): void {
+	updateCardAnimations(realDt, isDraft) {
 		const hoveredIndex = isDraft ? this.getHoveredSlotIndex() : -1;
 		const animSpeed = 14;
 		const factor = 1 - Math.exp(-animSpeed * realDt);
@@ -399,7 +341,7 @@ export class DraftUi {
 		}
 	}
 
-	private setSlotOpacity(slot: CardSlot, opacity: number): void {
+	setSlotOpacity(slot, opacity) {
 		slot.bg.opacity = opacity;
 		if (slot.title) slot.title.opacity = opacity;
 		if (slot.desc) slot.desc.opacity = opacity;
@@ -408,7 +350,7 @@ export class DraftUi {
 		if (slot.stacks) slot.stacks.opacity = opacity;
 	}
 
-	private applySlotTransform(slot: CardSlot): void {
+	applySlotTransform(slot) {
 		slot.bg.width = slot.baseWidth * slot.currentScale;
 		slot.bg.height = slot.baseHeight * slot.currentScale;
 		slot.bg.y = slot.baseY + slot.currentOffsetY;
@@ -420,7 +362,7 @@ export class DraftUi {
 		if (slot.stacks) slot.stacks.y = slot.baseStacksY + slot.currentOffsetY;
 	}
 
-	private getHoveredSlotIndex(): number {
+	getHoveredSlotIndex() {
 		const mouse = this.runtime.mouse;
 		if (!mouse) return -1;
 
@@ -438,29 +380,19 @@ export class DraftUi {
 
 	// --- Хелперы для безопасной работы с опциональными объектами ---
 
-	private getObjectClass(name: string): {
-		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-		instances?: () => Iterable<IWorldInstance>;
-		getFirstInstance?: () => IWorldInstance | null;
-	} | null {
-		const map = this.runtime.objects as unknown as Record<string, unknown>;
+	getObjectClass(name) {
+		const map = this.runtime.objects;
 		const cls = map[name];
-		return cls && typeof cls === "object"
-			? (cls as {
-					createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-					instances?: () => Iterable<IWorldInstance>;
-					getFirstInstance?: () => IWorldInstance | null;
-			  })
-			: null;
+		return cls && typeof cls === "object" ? cls : null;
 	}
 
-	private getFirstTextInstance(name: string): ITextInstance | null {
+	getFirstTextInstance(name) {
 		const cls = this.getObjectClass(name);
 		if (!cls || typeof cls.getFirstInstance !== "function") return null;
-		return cls.getFirstInstance() as ITextInstance | null;
+		return cls.getFirstInstance() ?? null;
 	}
 
-	private destroyAllInstances(name: string): void {
+	destroyAllInstances(name) {
 		const cls = this.getObjectClass(name);
 		if (!cls || typeof cls.instances !== "function") return;
 		for (const inst of Array.from(cls.instances())) {

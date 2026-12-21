@@ -1,7 +1,7 @@
-import { GameState } from "../Core/GameState.ts";
-import { PlayerSystem } from "../Systems/Player.ts";
-import { WaveSystem } from "../Systems/Waves.ts";
-import { WeaponSystem } from "../Systems/Weapon.ts";
+import { GameState } from "../Core/GameState.js";
+import { PlayerSystem } from "../Systems/Player.js";
+import { WaveSystem } from "../Systems/Waves.js";
+import { WeaponSystem } from "../Systems/Weapon.js";
 
 const FADABLE_HUD_OBJECTS = [
 	"HudHpText",
@@ -9,49 +9,37 @@ const FADABLE_HUD_OBJECTS = [
 	"HudWaveText",
 	"HudZombiesText",
 	"HudTimerText",
-] as const;
+];
 
 const HUD_FADE_SPEED = 10;
 
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class HudUi {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private player: PlayerSystem;
-	private waves: WaveSystem;
-	private weapon: WeaponSystem;
-
-	private lastHp: number = -1;
-	private lastAmmoText: string = "";
-	private lastWaveText: string = "";
-	private lastZombies: number = -1;
-	private lastTimerText: string = "";
-	private lastStatusText: string = "";
-	private fadableOpacity: number = 1;
-	private warnedMissing: Set<string> = new Set();
-
-	constructor(
-		runtime: IRuntime,
-		gameState: GameState,
-		player: PlayerSystem,
-		waves: WaveSystem,
-		weapon: WeaponSystem
-	) {
+	constructor(runtime, gameState, player, waves, weapon) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.player = player;
 		this.waves = waves;
 		this.weapon = weapon;
+
+		this.lastHp = -1;
+		this.lastAmmoText = "";
+		this.lastWaveText = "";
+		this.lastZombies = -1;
+		this.lastTimerText = "";
+		this.lastStatusText = "";
+		this.fadableOpacity = 1;
+		this.warnedMissing = new Set();
 	}
 
-	public reset(): void {
+	reset() {
 		this.lastHp = -1;
 		this.lastAmmoText = "";
 		this.lastWaveText = "";
@@ -64,7 +52,7 @@ export class HudUi {
 		this.update(0, 0);
 	}
 
-	public update(_dt: number, realDt: number = 0): void {
+	update(_dt, realDt = 0) {
 		this.syncHp();
 		this.syncAmmo();
 		this.syncWave();
@@ -74,11 +62,8 @@ export class HudUi {
 		this.updateDraftFade(realDt);
 	}
 
-	private getWorldObject(name: string): IWorldInstance | null {
-		const objectsMap = this.runtime.objects as unknown as Record<
-			string,
-			{ getFirstInstance?: () => IWorldInstance | null } | undefined
-		>;
+	getWorldObject(name) {
+		const objectsMap = this.runtime.objects;
 		const inst = objectsMap[name]?.getFirstInstance?.() ?? null;
 		if (!inst && !this.warnedMissing.has(name)) {
 			this.warnedMissing.add(name);
@@ -87,11 +72,11 @@ export class HudUi {
 		return inst;
 	}
 
-	private getTextObject(name: string): ITextInstance | null {
-		return this.getWorldObject(name) as ITextInstance | null;
+	getTextObject(name) {
+		return this.getWorldObject(name);
 	}
 
-	private updateDraftFade(realDt: number): void {
+	updateDraftFade(realDt) {
 		const targetOpacity = this.gameState.is("WAVE_DRAFT") ? 0 : 1;
 
 		if (realDt <= 0) {
@@ -107,7 +92,7 @@ export class HudUi {
 		this.applyFadableOpacity(this.fadableOpacity);
 	}
 
-	private applyFadableOpacity(opacity: number): void {
+	applyFadableOpacity(opacity) {
 		const visible = opacity > 0.01;
 		for (const name of FADABLE_HUD_OBJECTS) {
 			const obj = this.getWorldObject(name);
@@ -117,7 +102,7 @@ export class HudUi {
 		}
 	}
 
-	private syncHp(): void {
+	syncHp() {
 		const currentHp = this.player.getHp();
 		if (currentHp === this.lastHp) return;
 
@@ -128,7 +113,7 @@ export class HudUi {
 		hpText.text = `HP: ${currentHp}`;
 	}
 
-	private syncAmmo(): void {
+	syncAmmo() {
 		const text = this.weapon.isReloading()
 			? "Перезарядка..."
 			: `${this.weapon.getAmmo()}/${this.weapon.getMaxAmmo()}`;
@@ -142,7 +127,7 @@ export class HudUi {
 		ammoText.text = text;
 	}
 
-	private syncWave(): void {
+	syncWave() {
 		const text = `Волна: ${this.waves.getCurrentWaveNumber()}/${this.waves.getTotalWaves()}`;
 		if (text === this.lastWaveText) return;
 
@@ -153,7 +138,7 @@ export class HudUi {
 		waveText.text = text;
 	}
 
-	private syncZombies(): void {
+	syncZombies() {
 		const alive = this.waves.getAliveZombies();
 		if (alive === this.lastZombies) return;
 
@@ -164,7 +149,7 @@ export class HudUi {
 		zombiesText.text = `Зомби: ${alive}`;
 	}
 
-	private syncTimer(): void {
+	syncTimer() {
 		const formatted = this.formatRunTime(this.waves.getRunTime());
 		if (formatted === this.lastTimerText) return;
 
@@ -175,7 +160,7 @@ export class HudUi {
 		timerText.text = formatted;
 	}
 
-	private syncStatusBanner(): void {
+	syncStatusBanner() {
 		const statusText = this.getTextObject("HudStatusText");
 		if (!statusText) return;
 
@@ -200,7 +185,7 @@ export class HudUi {
 	}
 
 	/** Формат MM:SS; при достижении 1 часа — просто количество минут */
-	private formatRunTime(totalSeconds: number): string {
+	formatRunTime(totalSeconds) {
 		const safeSeconds = Math.max(0, Math.floor(totalSeconds));
 		const totalMinutes = Math.floor(safeSeconds / 60);
 

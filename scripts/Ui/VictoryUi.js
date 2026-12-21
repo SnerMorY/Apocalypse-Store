@@ -1,6 +1,6 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { WaveSystem } from "../Systems/Waves.ts";
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { WaveSystem } from "../Systems/Waves.js";
 
 const RESTART_HOLD_TIME = 1.0; // секунд удержания R для рестарта
 const LAYER_FADE_SPEED = 8;
@@ -12,39 +12,31 @@ const BAR_CENTER_X = 427;
 const BAR_CENTER_Y = 340; // центр текста VictoryRestart (227+400/2, 320+40/2)
 const REVEAL_SPEED = 18;  // скорость выцветания текста / появления полосы
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * Math.min(1, Math.max(0, t));
 }
 
 export class VictoryUi {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private waves: WaveSystem;
-
-	private layerOpacity: number = 0;
-	private initialized: boolean = false;
-	private isBound: boolean = false;
-
-	private titleObj: ITextInstance | null = null;
-	private statsObj: ITextInstance | null = null;
-	private restartObj: ITextInstance | null = null;
-
-	private barBg: IWorldInstance | null = null;
-	private barFill: IWorldInstance | null = null;
-
-	private rHeld: boolean = false;
-	private rHoldTime: number = 0;
-	private holdProgress: number = 0; // 0..1 — насколько заполнена полоса (не сбрасывается при отпускании, чтобы полоса плавно ушла)
-	private reveal: number = 0;        // 0 = текст виден/полоса скрыта, 1 = полоса видна/текст скрыт
-
-	constructor(runtime: IRuntime, gameState: GameState, waves: WaveSystem) {
+	constructor(runtime, gameState, waves) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.waves = waves;
+		this.layerOpacity = 0;
+		this.initialized = false;
+		this.isBound = false;
+		this.titleObj = null;
+		this.statsObj = null;
+		this.restartObj = null;
+		this.barBg = null;
+		this.barFill = null;
+		this.rHeld = false;
+		this.rHoldTime = 0;
+		this.holdProgress = 0; // 0..1 — насколько заполнена полоса (не сбрасывается при отпускании, чтобы полоса плавно ушла)
+		this.reveal = 0;        // 0 = текст виден/полоса скрыта, 1 = полоса видна/текст скрыт
 		this.bindInput();
 	}
 
-	public reset(): void {
+	reset() {
 		this.rHeld = false;
 		this.rHoldTime = 0;
 		this.initialized = false;
@@ -58,7 +50,7 @@ export class VictoryUi {
 		this.layerOpacity = 0;
 	}
 
-	public update(_dt: number, realDt: number): void {
+	update(_dt, realDt) {
 		this.ensureInitialized();
 
 		const isVictory = this.gameState.is("VICTORY");
@@ -103,7 +95,7 @@ export class VictoryUi {
 		this.applyRestartVisuals();
 	}
 
-	private ensureInitialized(): void {
+	ensureInitialized() {
 		if (this.initialized) return;
 		this.initialized = true;
 
@@ -113,25 +105,22 @@ export class VictoryUi {
 		this.createBarSprites();
 	}
 
-	private getTextObj(name: string): ITextInstance | null {
-		const objectsMap = this.runtime.objects as unknown as Record<
-			string,
-			{ getFirstInstance?: () => IWorldInstance | null } | undefined
-		>;
+	getTextObj(name) {
+		const objectsMap = this.runtime.objects;
 		const inst = objectsMap[name]?.getFirstInstance?.() ?? null;
 		if (!inst) {
 			console.warn(`[VictoryUi] Не найден инстанс "${name}" на лэйауте Game!`);
 			return null;
 		}
-		return inst as ITextInstance;
+		return inst;
 	}
 
-	private syncTitle(isVictory: boolean): void {
+	syncTitle(isVictory) {
 		if (!this.titleObj) return;
 
 		const text = isVictory ? "ПОБЕДА" : "ПОРАЖЕНИЕ";
 		// Базовый цвет текста в layout — белый, цвет задаём тинтом (мультипликативный)
-		const color = isVictory ? [0.4, 0.9, 0.4] as [number, number, number] : [0.9, 0.4, 0.4] as [number, number, number];
+		const color = isVictory ? [0.4, 0.9, 0.4] : [0.9, 0.4, 0.4];
 
 		if (this.titleObj.text !== text) {
 			this.titleObj.text = text;
@@ -139,7 +128,7 @@ export class VictoryUi {
 		this.titleObj.colorRgb = color;
 	}
 
-	private syncStats(): void {
+	syncStats() {
 		if (!this.statsObj) return;
 
 		const time = this.formatTime(this.waves.getRunTime());
@@ -152,19 +141,17 @@ export class VictoryUi {
 		}
 	}
 
-	private formatTime(totalSeconds: number): string {
+	formatTime(totalSeconds) {
 		const safe = Math.max(0, Math.floor(totalSeconds));
 		const m = Math.floor(safe / 60);
 		const s = safe % 60;
 		return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 	}
 
-	private createBarSprites(): void {
+	createBarSprites() {
 		if (this.barBg || this.barFill) return;
 
-		const cls = this.runtime.objects.DraftTimerFill as
-			| { createInstance?: (layer: string, x: number, y: number) => IWorldInstance }
-			| undefined;
+		const cls = this.runtime.objects.DraftTimerFill;
 		if (!cls || typeof cls.createInstance !== "function") {
 			console.warn('[VictoryUi] Не создан прогресс-бар: отсутствует тип DraftTimerFill.');
 			return;
@@ -197,14 +184,14 @@ export class VictoryUi {
 		}
 	}
 
-	private destroyBarSprites(): void {
+	destroyBarSprites() {
 		try { this.barBg?.destroy(); } catch {}
 		try { this.barFill?.destroy(); } catch {}
 		this.barBg = null;
 		this.barFill = null;
 	}
 
-	private applyRestartVisuals(): void {
+	applyRestartVisuals() {
 		const barVisible = this.reveal > 0.02;
 
 		// Текст плавно выцветает, пока полоса появляется (и наоборот)
@@ -226,7 +213,7 @@ export class VictoryUi {
 
 	// --- Ввод ---
 
-	private bindInput(): void {
+	bindInput() {
 		if (this.isBound) return;
 		this.isBound = true;
 
@@ -249,13 +236,13 @@ export class VictoryUi {
 		});
 	}
 
-	private restartGame(): void {
+	restartGame() {
 		this.hardHideLayer();
 		this.initialized = false;
 		this.gameState.set("INIT");
 	}
 
-	private hardHideLayer(): void {
+	hardHideLayer() {
 		const layer = this.runtime.layout?.getLayer(Config.Layers.UiEnd);
 		if (!layer) return;
 		layer.opacity = 0;

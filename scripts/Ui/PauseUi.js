@@ -1,32 +1,21 @@
-import { Config } from "../Core/Config.ts";
-import { GameState, GameStateId } from "../Core/GameState.ts";
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
 
 // Состояния, из которых вообще можно поставить игру на паузу
-const PAUSABLE_STATES: GameStateId[] = ["WAVE_COMBAT", "WAVE_PREP", "WAVE_DRAFT"];
+const PAUSABLE_STATES = ["WAVE_COMBAT", "WAVE_PREP", "WAVE_DRAFT"];
 
 const MENU_FADE_SPEED = 10;   // Скорость затухания/появления меню
 const ITEM_HOVER_SPEED = 14;  // Скорость анимации наведения
 const ITEM_HOVER_SCALE = 1.06;
 
-const ITEM_BASE_COLOR: [number, number, number] = [0.85, 0.85, 0.85];
-const ITEM_HOVER_COLOR: [number, number, number] = [1, 1, 1];
+const ITEM_BASE_COLOR = [0.85, 0.85, 0.85];
+const ITEM_HOVER_COLOR = [1, 1, 1];
 
-interface PauseItemSlot {
-	objectName: string;
-	instance: ITextInstance;
-	baseX: number;
-	baseY: number;
-	baseWidth: number;
-	baseHeight: number;
-	currentScale: number;
-	isHovered: boolean;
-}
-
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
@@ -38,25 +27,20 @@ function lerp(start: number, end: number, t: number): number {
  * и анимирует меню на реальном времени (realDt), как это делает DraftUi.
  */
 export class PauseUi {
-	private runtime: IRuntime;
-	private gameState: GameState;
-
-	private layerOpacity: number = 0;
-	private initialized: boolean = false;
-	private isBound: boolean = false;
-	private pendingLayout: string | null = null;
-
-	private resumeItem: PauseItemSlot | null = null;
-	private restartItem: PauseItemSlot | null = null;
-	private menuItem: PauseItemSlot | null = null;
-
-	constructor(runtime: IRuntime, gameState: GameState) {
+	constructor(runtime, gameState) {
 		this.runtime = runtime;
 		this.gameState = gameState;
+		this.layerOpacity = 0;
+		this.initialized = false;
+		this.isBound = false;
+		this.pendingLayout = null;
+		this.resumeItem = null;
+		this.restartItem = null;
+		this.menuItem = null;
 		this.bindInput();
 	}
 
-	public reset(): void {
+	reset() {
 		this.hardHideLayer();
 		this.layerOpacity = 0;
 		this.initialized = false;
@@ -65,7 +49,7 @@ export class PauseUi {
 		this.menuItem = null;
 	}
 
-	public update(_dt: number, realDt: number): void {
+	update(_dt, realDt) {
 		if (this.pendingLayout) {
 			const target = this.pendingLayout;
 			this.pendingLayout = null;
@@ -117,7 +101,7 @@ export class PauseUi {
 
 	// --- Инициализация инстансов с лэйаута ---
 
-	private ensureInitialized(): void {
+	ensureInitialized() {
 		if (this.initialized) return;
 		this.initialized = true;
 
@@ -126,11 +110,8 @@ export class PauseUi {
 		this.menuItem = this.resolveItem("PauseMenu");
 	}
 
-	private resolveItem(objectName: string): PauseItemSlot | null {
-		const objectsMap = this.runtime.objects as unknown as Record<
-			string,
-			{ getFirstInstance?: () => IWorldInstance | null } | undefined
-		>;
+	resolveItem(objectName) {
+		const objectsMap = this.runtime.objects;
 		const inst = objectsMap[objectName]?.getFirstInstance?.() ?? null;
 		if (!inst) {
 			console.warn(`[PauseUi] Не найден инстанс "${objectName}" на лэйауте Game!`);
@@ -139,7 +120,7 @@ export class PauseUi {
 
 		return {
 			objectName,
-			instance: inst as ITextInstance,
+			instance: inst,
 			baseX: inst.x,
 			baseY: inst.y,
 			baseWidth: inst.width,
@@ -149,13 +130,13 @@ export class PauseUi {
 		};
 	}
 
-	private activeItems(): PauseItemSlot[] {
+	activeItems() {
 		return [this.resumeItem, this.restartItem, this.menuItem].filter(
-			(item): item is PauseItemSlot => item !== null
+			(item) => item !== null
 		);
 	}
 
-	private applyItemTransform(item: PauseItemSlot): void {
+	applyItemTransform(item) {
 		item.instance.width = item.baseWidth * item.currentScale;
 		item.instance.height = item.baseHeight * item.currentScale;
 
@@ -168,7 +149,7 @@ export class PauseUi {
 
 	// --- Ввод ---
 
-	private bindInput(): void {
+	bindInput() {
 		if (this.isBound) return;
 		this.isBound = true;
 
@@ -199,7 +180,7 @@ export class PauseUi {
 		});
 	}
 
-	private isPointerOver(item: PauseItemSlot): boolean {
+	isPointerOver(item) {
 		const mouse = this.runtime.mouse;
 		if (!mouse) return false;
 
@@ -210,7 +191,7 @@ export class PauseUi {
 
 	// --- Действия ---
 
-	private togglePause(): void {
+	togglePause() {
 		if (this.gameState.is("PAUSED")) {
 			this.resume();
 		} else if (PAUSABLE_STATES.includes(this.gameState.current)) {
@@ -218,27 +199,27 @@ export class PauseUi {
 		}
 	}
 
-	private resume(): void {
+	resume() {
 		const previous = this.gameState.previous;
-		const target: GameStateId =
+		const target =
 			previous && PAUSABLE_STATES.includes(previous) ? previous : "WAVE_COMBAT";
 		this.gameState.set(target);
 	}
 
 	/** Перезапуск забега через штатную цепочку INIT -> reset систем -> WAVE_COMBAT */
-	private restartGame(): void {
+	restartGame() {
 		this.hardHideLayer();
 		this.initialized = false;
 		this.gameState.set("INIT");
 	}
 
-		private goToMainMenu(): void {
+	goToMainMenu() {
 		this.hardHideLayer();
 		this.initialized = false;
 		this.pendingLayout = Config.Layouts.Menu;
 	}
 
-	private hardHideLayer(): void {
+	hardHideLayer() {
 		const layer = this.runtime.layout?.getLayer(Config.Layers.UiPause);
 		if (!layer) return;
 

@@ -1,37 +1,34 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
 
 const PARALLAX_OFFSET_X = 28; // Максимальный сдвиг камеры по X (в пикселях)
 const PARALLAX_OFFSET_Y = 18; // Максимальный сдвиг камеры по Y (в пикселях)
 const PARALLAX_SMOOTHNESS = 7; // Плавность догоняния курсора
 
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class MenuUi {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private pulseTime: number = 0;
-
-	private baseScrollX: number | null = null;
-	private baseScrollY: number | null = null;
-	private pendingStart: boolean = false;
-	private menuVisibleTime: number = 0;
-	private static readonly START_DELAY = 0.5; // Секунд, пока меню «не готово» к старту
-
-	constructor(runtime: IRuntime, gameState: GameState) {
+	constructor(runtime, gameState) {
 		this.runtime = runtime;
 		this.gameState = gameState;
+		this.pulseTime = 0;
+		this.baseScrollX = null;
+		this.baseScrollY = null;
+		this.pendingStart = false;
+		this.menuVisibleTime = 0;
 
 		this.bindInput();
 	}
 
-	private bindInput(): void {
+	static START_DELAY = 0.5; // Секунд, пока меню «не готово» к старту
+
+	bindInput() {
 		this.runtime.addEventListener("pointerdown", () => {
 			this.tryStartGame();
 		});
@@ -42,7 +39,7 @@ export class MenuUi {
 		});
 	}
 
-	private tryStartGame(): void {
+	tryStartGame() {
 		if (this.pendingStart) return;
 		if (!this.gameState.is("MENU")) return;
 		if (this.runtime.layout.name !== Config.Layouts.Menu) return;
@@ -51,7 +48,7 @@ export class MenuUi {
 		this.pendingStart = true;
 	}
 
-	public update(dt: number): void {
+	update(dt) {
 		const layout = this.runtime.layout;
 		if (layout.name !== Config.Layouts.Menu) {
 			this.baseScrollX = null;
@@ -81,7 +78,7 @@ export class MenuUi {
 		this.updateStartTextPulse(dt);
 	}
 
-	private updateCameraParallax(layout: ILayout, dt: number): void {
+	updateCameraParallax(layout, dt) {
 		const mouse = this.runtime.mouse;
 		const layer = layout.getLayer(Config.Layers.MenuMain);
 		if (!mouse || !layer || this.baseScrollX === null || this.baseScrollY === null) return;
@@ -90,7 +87,7 @@ export class MenuUi {
 		const vh = this.runtime.viewportHeight;
 		if (vw <= 0 || vh <= 0) return;
 
-		const layerRef = Config.Layers.MenuMain as unknown as number;
+		const layerRef = Config.Layers.MenuMain;
 		const normX = clamp((mouse.getMouseX(layerRef) / vw) * 2 - 1, -1, 1);
 		const normY = clamp((mouse.getMouseY(layerRef) / vh) * 2 - 1, -1, 1);
 
@@ -104,7 +101,7 @@ export class MenuUi {
 		layout.scrollTo(nextX, nextY);
 	}
 
-	private updateStartTextPulse(dt: number): void {
+	updateStartTextPulse(dt) {
 		const startText = this.runtime.objects.MenuStartText?.getFirstInstance();
 		if (!startText) return;
 

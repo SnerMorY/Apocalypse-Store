@@ -1,21 +1,16 @@
-import { Config } from "./Core/Config.ts";
-import { GameState } from "./Core/GameState.ts";
-import { PlayerSystem } from "./Systems/Player.ts";
-import { ZombieSystem } from "./Systems/Zombies.ts";
-import { WeaponSystem } from "./Systems/Weapon.ts";
-import { WaveSystem } from "./Systems/Waves.ts";
-import { DraftSystem } from "./Systems/DraftCards.ts";
-import { BarricadesSystem } from "./Systems/Barricades.ts";
-import { UiManager } from "./Ui/UiManager.ts";
+import { Config } from "./Core/Config.js";
+import { GameState } from "./Core/GameState.js";
+import { PlayerSystem } from "./Systems/Player.js";
+import { ZombieSystem } from "./Systems/Zombies.js";
+import { WeaponSystem } from "./Systems/Weapon.js";
+import { WaveSystem } from "./Systems/Waves.js";
+import { DraftSystem } from "./Systems/DraftCards.js";
+import { BarricadesSystem } from "./Systems/Barricades.js";
+import { UiManager } from "./Ui/UiManager.js";
 
-export interface IGameSystem {
-	reset?(): void;
-	update?(dt: number): void;
-}
-
-let gameState: GameState;
-let gameSystems: IGameSystem[] = [];
-let uiManager: UiManager;
+let gameState;
+let gameSystems = [];
+let uiManager;
 
 runOnStartup(async (runtime) => {
 	gameState = new GameState(Config.InitialState, runtime);
@@ -25,7 +20,7 @@ runOnStartup(async (runtime) => {
 	});
 });
 
-function onBeforeProjectStart(runtime: IRuntime): void {
+function onBeforeProjectStart(runtime) {
 	const playerSystem = new PlayerSystem(runtime, gameState);
 	const barricadesSystem = new BarricadesSystem(runtime, gameState, playerSystem);
 	const zombieSystem = new ZombieSystem(runtime, gameState, playerSystem, barricadesSystem);
@@ -105,7 +100,7 @@ function onBeforeProjectStart(runtime: IRuntime): void {
 	});
 }
 
-function onTick(runtime: IRuntime): void {
+function onTick(runtime) {
 	const dt = runtime.dt;
 
 	if (runtime.layout.name === Config.Layouts.Game) {

@@ -1,36 +1,17 @@
-import { Config } from "../Core/Config.ts";
-import { GameState, GameStateId } from "../Core/GameState.ts";
-import { PlayerSystem } from "../Systems/Player.ts";
-import { WaveSystem } from "../Systems/Waves.ts";
-import { WeaponSystem } from "../Systems/Weapon.ts";
-import { DraftSystem } from "../Systems/DraftCards.ts";
-import { MenuUi } from "./MenuUi.ts";
-import { HudUi } from "./HudUi.ts";
-import { DraftUi } from "./DraftUi.ts";
-import { PauseUi } from "./PauseUi.ts";
-import { VictoryUi } from "./VictoryUi.ts";
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { PlayerSystem } from "../Systems/Player.js";
+import { WaveSystem } from "../Systems/Waves.js";
+import { WeaponSystem } from "../Systems/Weapon.js";
+import { DraftSystem } from "../Systems/DraftCards.js";
+import { MenuUi } from "./MenuUi.js";
+import { HudUi } from "./HudUi.js";
+import { DraftUi } from "./DraftUi.js";
+import { PauseUi } from "./PauseUi.js";
+import { VictoryUi } from "./VictoryUi.js";
 
 export class UiManager {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private menuUi: MenuUi;
-	private hudUi: HudUi;
-	private draftSystem: DraftSystem;
-	private draftUi: DraftUi;
-	private pauseUi: PauseUi;
-	private victoryUi: VictoryUi;
-
-	private draftLayerOpacity: number = 0;
-	private lastRealTimestamp: number = 0;
-
-	constructor(
-		runtime: IRuntime,
-		gameState: GameState,
-		player: PlayerSystem,
-		waves: WaveSystem,
-		draftSystem: DraftSystem,
-		weapon: WeaponSystem,
-	) {
+	constructor(runtime, gameState, player, waves, draftSystem, weapon) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.draftSystem = draftSystem;
@@ -41,12 +22,15 @@ export class UiManager {
 		this.pauseUi = new PauseUi(runtime, gameState);
 		this.victoryUi = new VictoryUi(runtime, gameState, waves);
 
+		this.draftLayerOpacity = 0;
+		this.lastRealTimestamp = 0;
+
 		this.gameState.subscribe(({ current }) => {
 			this.syncGameLayers(current);
 		});
 	}
 
-	public reset(): void {
+	reset() {
 		this.draftLayerOpacity = 0;
 		this.lastRealTimestamp = performance.now();
 		this.hudUi.reset();
@@ -63,7 +47,7 @@ export class UiManager {
 		}
 	}
 
-	public update(dt: number): void {
+	update(dt) {
 		const now = performance.now();
 		const realDt =
 			this.lastRealTimestamp > 0
@@ -85,7 +69,7 @@ export class UiManager {
 		}
 	}
 
-	private updateDraftDimmer(realDt: number): void {
+	updateDraftDimmer(realDt) {
 		const draftLayer = this.runtime.layout.getLayer(Config.Layers.UiDraft);
 		if (!draftLayer) return;
 
@@ -108,7 +92,7 @@ export class UiManager {
 		draftLayer.isInteractive = isDraft;
 	}
 
-	private syncGameLayers(state: GameStateId): void {
+	syncGameLayers(state) {
 		if (this.runtime.layout.name !== Config.Layouts.Game) return;
 
 		const isPaused = state === "PAUSED";
@@ -120,7 +104,7 @@ export class UiManager {
 		this.setLayerState(Config.Layers.UiEnd, showEnd);
 	}
 
-	private setLayerState(layerName: string, visible: boolean): void {
+	setLayerState(layerName, visible) {
 		const layer = this.runtime.layout.getLayer(layerName);
 		if (!layer) return;
 

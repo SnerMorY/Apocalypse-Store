@@ -1,74 +1,59 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.ts";
+import { Config } from "../Core/Config.js";
+import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.js";
 
-interface DustParticle {
-	instance: IWorldInstance;
-	vx: number;
-	vy: number;
-	life: number;
-	maxLife: number;
-	startOpacity: number;
-	startSize: number;
-	endSize: number;
-}
-
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class PlayerSystem {
-	private runtime: IRuntime;
-	private gameState: GameState;
-
-	// Статы
-	private speed: number = Config.PlayerSpeed;
-	private hp: number = Config.PlayerMaxHP;
-	private maxHp: number = Config.PlayerMaxHP;
-
-	// Текущая скорость по осям (для динамики, инерции и скольжения)
-	private velX: number = 0;
-	private velY: number = 0;
-
-	// Состояние рывка (Dash)
-	private dashUnlocked: boolean = false;
-	private dashTimer: number = 0;
-	private dashCooldownTimer: number = 0;
-	private dashDirX: number = 0;
-	private dashDirY: number = 0;
-
-	// Свет вокруг игрока (AmbientLight)
-	private lightBaseWidth: number = 0;
-	private lightBaseHeight: number = 0;
-	private lightScaleMultiplier: number = 1;
-
-	// Сочность движения (покачивание и пыль)
-	private spriteBaseWidth: number = 0;
-	private spriteBaseHeight: number = 0;
-	private walkPhase: number = 0;
-	private bobIntensity: number = 0;
-	private dustSpawnTimer: number = 0;
-	private dustParticles: DustParticle[] = [];
-
-	// Неуязвимость после урона
-	private invulnTimer: number = 0;
-
-	// Тряска камеры
-	private shakeTimer: number = 0;
-	private shakeDuration: number = 0;
-	private shakeMagnitude: number = 0;
-
-	constructor(runtime: IRuntime, gameState: GameState) {
+	constructor(runtime, gameState) {
 		this.runtime = runtime;
 		this.gameState = gameState;
+
+		// Статы
+		this.speed = Config.PlayerSpeed;
+		this.hp = Config.PlayerMaxHP;
+		this.maxHp = Config.PlayerMaxHP;
+
+		// Текущая скорость по осям (для динамики, инерции и скольжения)
+		this.velX = 0;
+		this.velY = 0;
+
+		// Состояние рывка (Dash)
+		this.dashUnlocked = false;
+		this.dashTimer = 0;
+		this.dashCooldownTimer = 0;
+		this.dashDirX = 0;
+		this.dashDirY = 0;
+
+		// Свет вокруг игрока (AmbientLight)
+		this.lightBaseWidth = 0;
+		this.lightBaseHeight = 0;
+		this.lightScaleMultiplier = 1;
+
+		// Сочность движения (покачивание и пыль)
+		this.spriteBaseWidth = 0;
+		this.spriteBaseHeight = 0;
+		this.walkPhase = 0;
+		this.bobIntensity = 0;
+		this.dustSpawnTimer = 0;
+		this.dustParticles = [];
+
+		// Неуязвимость после урона
+		this.invulnTimer = 0;
+
+		// Тряска камеры
+		this.shakeTimer = 0;
+		this.shakeDuration = 0;
+		this.shakeMagnitude = 0;
 	}
 
 	/** Сброс статов, скорости, тряски и позиции камеры при старте (INIT) */
-	public reset(): void {
+	reset() {
 		this.speed = Config.PlayerSpeed;
 		this.maxHp = Config.PlayerMaxHP;
 		this.hp = this.maxHp;
@@ -125,7 +110,7 @@ export class PlayerSystem {
 	}
 
 	/** Запуск тряски камеры (не перебивает сильную тряску более слабой) */
-	public shakeCamera(magnitude: number, duration: number): void {
+	shakeCamera(magnitude, duration) {
 		if (this.shakeTimer > 0 && magnitude < this.shakeMagnitude) return;
 		this.shakeMagnitude = magnitude;
 		this.shakeDuration = duration;
@@ -133,14 +118,14 @@ export class PlayerSystem {
 	}
 
 	/** Лёгкий импульс отдачи при выстреле */
-	public applyRecoil(shotAngle: number, force: number): void {
+	applyRecoil(shotAngle, force) {
 		if (this.dashTimer > 0) return;
 		this.velX -= Math.cos(shotAngle) * force;
 		this.velY -= Math.sin(shotAngle) * force;
 	}
 
 	/** Нанесение урона игроку */
-	public takeDamage(amount: number): boolean {
+	takeDamage(amount) {
 		if (this.isInvulnerable() || this.gameState.is("MENU", "GAME_OVER", "VICTORY")) {
 			return false;
 		}
@@ -161,26 +146,26 @@ export class PlayerSystem {
 	}
 
 	/** Неуязвим ли игрок (во время рывка или после получения урона) */
-	public isInvulnerable(): boolean {
+	isInvulnerable() {
 		return this.dashTimer > 0 || this.invulnTimer > 0;
 	}
 
-	/** Методы для баффов из DraftCards.ts */
-	public addSpeed(amount: number): void {
+	/** Методы для баффов из DraftCards */
+	addSpeed(amount) {
 		this.speed += amount;
 	}
 
-	public heal(amount: number): void {
+	heal(amount) {
 		this.hp = Math.min(this.maxHp, this.hp + amount);
 	}
 
-	public addMaxHp(amount: number, healAmount: number = amount): void {
+	addMaxHp(amount, healAmount = amount) {
 		this.maxHp += amount;
 		this.hp = Math.min(this.maxHp, this.hp + healAmount);
 	}
 
 	/** Лечит +healAmount; если HP уже полное — повышает максимум на +1 (до maxHpCap) */
-	public applyMedkit(healAmount: number, maxHpCap: number = 7): void {
+	applyMedkit(healAmount, maxHpCap = 7) {
 		if (this.hp >= this.maxHp) {
 			if (this.maxHp < maxHpCap) {
 				this.maxHp += 1;
@@ -191,16 +176,16 @@ export class PlayerSystem {
 		}
 	}
 
-	public unlockDash(): void {
+	unlockDash() {
 		this.dashUnlocked = true;
 	}
 
-	public isDashUnlocked(): boolean {
+	isDashUnlocked() {
 		return this.dashUnlocked;
 	}
 
 	/** Увеличивает радиус AmbientLight на percent (например, 0.25 = +25% к базе) */
-	public addLightScalePercent(percent: number): void {
+	addLightScalePercent(percent) {
 		this.lightScaleMultiplier += percent;
 		const light = this.runtime.objects.AmbientLight.getFirstInstance();
 		if (light && this.lightBaseWidth > 0 && this.lightBaseHeight > 0) {
@@ -209,17 +194,17 @@ export class PlayerSystem {
 		}
 	}
 
-	public getHp(): number {
+	getHp() {
 		return this.hp;
 	}
 
-	public getDashCooldownProgress(): number {
+	getDashCooldownProgress() {
 		if (this.dashCooldownTimer <= 0) return 1;
 		return 1 - clamp(this.dashCooldownTimer / Config.Dash.Cooldown, 0, 1);
 	}
 
 	/** Главный цикл обновления игрока */
-	public update(dt: number): void {
+	update(dt) {
 		if (this.gameState.is("PAUSED")) return;
 
 		const hitbox = this.runtime.objects.PlayerHitbox.getFirstInstance();
@@ -252,14 +237,14 @@ export class PlayerSystem {
 		}
 	}
 
-	private updateTimers(dt: number): void {
+	updateTimers(dt) {
 		if (this.dashTimer > 0) this.dashTimer = Math.max(0, this.dashTimer - dt);
 		if (this.dashCooldownTimer > 0) this.dashCooldownTimer = Math.max(0, this.dashCooldownTimer - dt);
 		if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
 	}
 
 	/** Чтение и нормализация вектора WASD */
-	private readMoveInput(): { x: number; y: number } {
+	readMoveInput() {
 		const kb = this.runtime.keyboard;
 		if (!kb) return { x: 0, y: 0 };
 
@@ -276,7 +261,7 @@ export class PlayerSystem {
 	}
 
 	/** Запуск рывка на LeftShift: по направлению движения или к курсору */
-	private tryStartDash(hitbox: IWorldInstance, inputX: number, inputY: number): void {
+	tryStartDash(hitbox, inputX, inputY) {
 		if (!this.dashUnlocked) return;
 
 		const kb = this.runtime.keyboard;
@@ -304,12 +289,7 @@ export class PlayerSystem {
 	}
 
 	/** Динамичное движение с плавным разгоном/торможением и мягкими коллизиями по тегу */
-	private handleDynamicMovement(
-		hitbox: IWorldInstance,
-		inputX: number,
-		inputY: number,
-		dt: number
-	): void {
+	handleDynamicMovement(hitbox, inputX, inputY, dt) {
 		const motionCfg = Config.PlayerMotion;
 
 		if (this.dashTimer > 0) {
@@ -339,7 +319,7 @@ export class PlayerSystem {
 	}
 
 	/** Привязка спрайта, поворот к мыши, покачивание при ходьбе и визуал рывка */
-	private updateVisuals(hitbox: IWorldInstance, sprite: ISpriteInstance | null, dt: number): void {
+	updateVisuals(hitbox, sprite, dt) {
 		if (!sprite) return;
 
 		// При поражении спрайт игрока исчезает (вictory — остаётся)
@@ -393,7 +373,7 @@ export class PlayerSystem {
 	}
 
 	/** Спавн и анимация облачков пыли под ногами */
-	private updateDust(hitbox: IWorldInstance, dt: number): void {
+	updateDust(hitbox, dt) {
 		const currentSpeed = Math.hypot(this.velX, this.velY);
 		const isDashing = this.dashTimer > 0;
 
@@ -428,12 +408,8 @@ export class PlayerSystem {
 		}
 	}
 
-	private spawnDust(hitbox: IWorldInstance, isDash: boolean): void {
-		const map = this.runtime.objects as unknown as Record<
-			string,
-			{ createInstance?: (layer: string, x: number, y: number) => IWorldInstance } | undefined
-		>;
-		const dustClass = map["PlayerDust"];
+	spawnDust(hitbox, isDash) {
+		const dustClass = this.runtime.objects["PlayerDust"];
 		if (!dustClass || typeof dustClass.createInstance !== "function") return;
 
 		const jitterX = (Math.random() - 0.5) * 10;
@@ -466,7 +442,7 @@ export class PlayerSystem {
 		});
 	}
 
-	private clearDust(): void {
+	clearDust() {
 		for (const p of this.dustParticles) {
 			try { p.instance.destroy(); } catch {}
 		}
@@ -474,7 +450,7 @@ export class PlayerSystem {
 	}
 
 	/** Плавная камера со смещением в сторону курсора и тряской */
-	private updateCamera(hitbox: IWorldInstance, camera: IWorldInstance, dt: number): void {
+	updateCamera(hitbox, camera, dt) {
 		let targetX = hitbox.x;
 		let targetY = hitbox.y;
 

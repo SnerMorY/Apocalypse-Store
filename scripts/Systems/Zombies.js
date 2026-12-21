@@ -1,145 +1,55 @@
-import { Config } from "../Core/Config.ts";
-import { GameState } from "../Core/GameState.ts";
-import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.ts";
-import { PlayerSystem } from "./Player.ts";
-import { BarricadesSystem } from "./Barricades.ts";
+import { Config } from "../Core/Config.js";
+import { GameState } from "../Core/GameState.js";
+import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.js";
+import { PlayerSystem } from "./Player.js";
+import { BarricadesSystem } from "./Barricades.js";
 
-export type ZombieTypeId = keyof typeof Config.Zombies;
-export type ZombieTargetType = (typeof Config.Zombies)[ZombieTypeId]["targetType"];
-
-interface IPathfindingBehavior {
-	maxSpeed?: number;
-	nodeCount?: number;
-	findPath(targetX: number, targetY: number): Promise<void>;
-	getNodeCount?(): number;
-	getNodeX?(index: number): number;
-	getNodeY?(index: number): number;
-	getNodeXAt?(index: number): number;
-	getNodeYAt?(index: number): number;
-	getAllNodes?(): Array<[number, number] | { x: number; y: number }>;
-	addObstacle?(objectClass: unknown): void;
-	regenerateMap?(): Promise<void>;
-	regenerateObstacleMap?(): Promise<void>;
-}
-
-interface PathNodePoint {
-	x: number;
-	y: number;
-}
-
-interface BloodParticle {
-	instance: IWorldInstance;
-	vx: number;
-	vy: number;
-	life: number;
-	fadeDuration: number;
-	baseOpacity: number;
-	settled: boolean;
-}
-
-interface ZombieEntity {
-	id: number;
-	type: ZombieTypeId;
-	instance: ISpriteInstance;
-	baseWidth: number;
-	baseHeight: number;
-	hp: number;
-	maxHp: number;
-	speed: number;
-	damage: number;
-	targetType: ZombieTargetType;
-
-	// Состояние «живого» движения
-	dirX: number;
-	dirY: number;
-	wobblePhase: number;
-	wobbleFreq: number;
-	speedMult: number;
-
-	// Отбрасывание и вспышка при уроне
-	knockVx: number;
-	knockVy: number;
-	hitFlashTimer: number;
-
-	// Атака баррикад
-	barricadeHitTimer: number;
-
-	// Навигация
-	repathTimer: number;
-	isFindingPath: boolean;
-	pathNodes: PathNodePoint[];
-	pathIndex: number;
-
-	// Кастомный HP-бар
-	hpBarBg: IWorldInstance | null;
-	hpBarFill: IWorldInstance | null;
-	hpBarWidth: number;
-	hpBarHeight: number;
-	hpBarFillWidth: number;
-	hpBarFillHeight: number;
-	hpBarDisplayRatio: number;
-	hpBarShowTimer: number;
-	hpBarOpacity: number;
-}
-
-function clamp(value: number, min: number, max: number): number {
+function clamp(value, min, max) {
 	return Math.max(min, Math.min(max, value));
 }
 
-function lerp(start: number, end: number, t: number): number {
+function lerp(start, end, t) {
 	return start + (end - start) * clamp(t, 0, 1);
 }
 
 export class ZombieSystem {
-	private runtime: IRuntime;
-	private gameState: GameState;
-	private playerSystem: PlayerSystem;
-	private barricadesSystem: BarricadesSystem;
-
-	private zombies: Map<IWorldInstance, ZombieEntity> = new Map();
-	private obstacleMapRegenerated: boolean = false;
-	private zombieIdCounter: number = 0;
-	private onZombieKilledCallback?: (type: ZombieTypeId) => void;
-
-	// Пятна крови на полу
-	private bloodParticles: BloodParticle[] = [];
-	private bloodSpriteClass: {
-		createInstance?: (layer: string, x: number, y: number) => IWorldInstance;
-	} | null = null;
-
-	constructor(
-		runtime: IRuntime,
-		gameState: GameState,
-		playerSystem: PlayerSystem,
-		barricadesSystem: BarricadesSystem
-	) {
+	constructor(runtime, gameState, playerSystem, barricadesSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
 		this.barricadesSystem = barricadesSystem;
+
+		this.zombies = new Map();
+		this.obstacleMapRegenerated = false;
+		this.zombieIdCounter = 0;
+		this.onZombieKilledCallback = undefined;
+
+		// Пятна крови на полу
+		this.bloodParticles = [];
+		this.bloodSpriteClass = null;
 	}
 
-	public setOnZombieKilled(callback: (type: ZombieTypeId) => void): void {
+	setOnZombieKilled(callback) {
 		this.onZombieKilledCallback = callback;
 	}
 
-	public getAliveCount(): number {
+	getAliveCount() {
 		return this.zombies.size;
 	}
 
 	/** Чит: убить всех зомби сразу */
-	public killAllZombies(): void {
+	killAllZombies() {
 		for (const entity of Array.from(this.zombies.values())) {
 			this.killZombie(entity);
 		}
 	}
 
-	/** Возвращает инстансы зомби для проверки попаданий из Weapon.ts */
-	public getHitboxes(): IterableIterator<IWorldInstance> {
+	/** Возвращает инстансы зомби для проверки попаданий из Weapon.js */
+	getHitboxes() {
 		return this.zombies.keys();
 	}
 
-	public reset(): void {
+	reset() {
 		for (const entity of this.zombies.values()) {
 			this.destroyHpBar(entity);
 			try {
@@ -155,12 +65,9 @@ export class ZombieSystem {
 	}
 
 	/** Спавн зомби по имени единого спрайта из Config.Zombies */
-	public spawn(type: ZombieTypeId, x: number, y: number): void {
+	spawn(type, x, y) {
 		const stats = Config.Zombies[type];
-		const objectsMap = this.runtime.objects as unknown as Record<
-			string,
-			{ createInstance?: (layer: string, x: number, y: number) => ISpriteInstance } | undefined
-		>;
+		const objectsMap = this.runtime.objects;
 
 		const spriteClass = objectsMap[stats.objectName];
 		if (!spriteClass || typeof spriteClass.createInstance !== "function") {
@@ -178,7 +85,7 @@ export class ZombieSystem {
 		const fillWidth = Math.max(2, barWidth - hpCfg.InnerPaddingX * 2);
 		const fillHeight = Math.max(1, barHeight - hpCfg.InnerPaddingY * 2);
 
-		const entity: ZombieEntity = {
+		const entity = {
 			id,
 			type,
 			instance,
@@ -231,12 +138,7 @@ export class ZombieSystem {
 		this.requestPath(entity);
 	}
 
-	public damageZombie(
-		instance: IWorldInstance,
-		damage: number,
-		knockback: number,
-		hitAngle: number
-	): boolean {
+	damageZombie(instance, damage, knockback, hitAngle) {
 		const entity = this.zombies.get(instance);
 		if (!entity) return false;
 
@@ -261,7 +163,7 @@ export class ZombieSystem {
 		return true;
 	}
 
-	public update(dt: number): void {
+	update(dt) {
 		this.updateBlood(dt);
 
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_DRAFT", "WAVE_PREP")) return;
@@ -296,12 +198,9 @@ export class ZombieSystem {
 
 	// --- Кастомный HP-бар ---
 
-	private createHpBar(entity: ZombieEntity, x: number, y: number): void {
+	createHpBar(entity, x, y) {
 		const cfg = Config.ZombieHpBar;
-		const objectsMap = this.runtime.objects as unknown as Record<
-			string,
-			{ createInstance?: (layer: string, x: number, y: number) => IWorldInstance } | undefined
-		>;
+		const objectsMap = this.runtime.objects;
 
 		const bgClass = objectsMap[cfg.BgObjectName];
 		const fillClass = objectsMap[cfg.FillObjectName];
@@ -341,7 +240,7 @@ export class ZombieSystem {
 		entity.hpBarFill = fill;
 	}
 
-	private updateHpBar(entity: ZombieEntity, dt: number): void {
+	updateHpBar(entity, dt) {
 		if (!entity.hpBarBg || !entity.hpBarFill) return;
 
 		const cfg = Config.ZombieHpBar;
@@ -401,7 +300,7 @@ export class ZombieSystem {
 		}
 	}
 
-	private destroyHpBar(entity: ZombieEntity): void {
+	destroyHpBar(entity) {
 		if (entity.hpBarBg) {
 			try { entity.hpBarBg.destroy(); } catch {}
 			entity.hpBarBg = null;
@@ -414,22 +313,14 @@ export class ZombieSystem {
 
 	// --- Движение и бой ---
 
-	private resolveTargetPosition(
-		entity: ZombieEntity,
-		playerHitbox: IWorldInstance | null
-	): PathNodePoint | null {
+	resolveTargetPosition(entity, playerHitbox) {
 		if (entity.targetType === "player" && playerHitbox) {
 			return { x: playerHitbox.x, y: playerHitbox.y };
 		}
 		return null;
 	}
 
-	private updateMovement(
-		entity: ZombieEntity,
-		target: PathNodePoint | null,
-		obstacles: IWorldInstance[],
-		dt: number
-	): void {
+	updateMovement(entity, target, obstacles, dt) {
 		const motion = Config.ZombieMotion;
 		const z = entity.instance;
 
@@ -514,11 +405,7 @@ export class ZombieSystem {
 		resolveSoftCollisions(z, obstacles, motion, dt);
 	}
 
-	private handleBarricadeAttack(
-		entity: ZombieEntity,
-		intactBarricades: ReturnType<BarricadesSystem["getIntactBarricades"]>,
-		dt: number
-	): void {
+	handleBarricadeAttack(entity, intactBarricades, dt) {
 		if (entity.barricadeHitTimer > 0) {
 			entity.barricadeHitTimer = Math.max(0, entity.barricadeHitTimer - dt);
 			return;
@@ -542,7 +429,7 @@ export class ZombieSystem {
 	}
 
 	/** Отбрасывает всех зомби в радиусе от точки (при прибитии доски баррикады) */
-	public pushZombiesFrom(x: number, y: number, radius: number, force: number): void {
+	pushZombiesFrom(x, y, radius, force) {
 		for (const entity of this.zombies.values()) {
 			const dx = entity.instance.x - x;
 			const dy = entity.instance.y - y;
@@ -556,7 +443,7 @@ export class ZombieSystem {
 		}
 	}
 
-	private updateVisuals(entity: ZombieEntity, target: PathNodePoint | null, dt: number): void {
+	updateVisuals(entity, target, dt) {
 		const z = entity.instance;
 
 		this.updateHpBar(entity, dt);
@@ -586,7 +473,7 @@ export class ZombieSystem {
 		}
 	}
 
-	private handlePlayerContact(entity: ZombieEntity, playerHitbox: IWorldInstance): void {
+	handlePlayerContact(entity, playerHitbox) {
 		const didDamage = this.playerSystem.takeDamage(entity.damage);
 		if (!didDamage) return;
 
@@ -595,23 +482,21 @@ export class ZombieSystem {
 		entity.knockVy = Math.sin(angle) * Config.ZombieMotion.ContactPushback;
 	}
 
-	private killZombie(entity: ZombieEntity): void {
+	killZombie(entity) {
 		this.zombies.delete(entity.instance);
 		this.destroyHpBar(entity);
 		try { entity.instance.destroy(); } catch {}
-		this.onZombieKilledCallback?.(entity.type);
+		if (this.onZombieKilledCallback) this.onZombieKilledCallback(entity.type);
 	}
 
 	// --- Эффект крови (брызги + пятна на полу) ---
 
-	private spawnBlood(x: number, y: number, hitAngle: number): void {
+	spawnBlood(x, y, hitAngle) {
 		const cfg = Config.Blood;
 
 		if (!this.bloodSpriteClass) {
-			const map = this.runtime.objects as unknown as Record<string, unknown>;
-			const cls = (map[cfg.ObjectName] ?? map["ShellCasing"]) as
-				| { createInstance?: (layer: string, x: number, y: number) => IWorldInstance }
-				| undefined;
+			const map = this.runtime.objects;
+			const cls = map[cfg.ObjectName] ?? map["ShellCasing"];
 			if (cls && typeof cls.createInstance === "function") {
 				this.bloodSpriteClass = cls;
 			} else {
@@ -627,7 +512,7 @@ export class ZombieSystem {
 				}
 			}
 
-			const inst = this.bloodSpriteClass.createInstance!(
+			const inst = this.bloodSpriteClass.createInstance(
 				Config.Layers.Main,
 				x + (Math.random() - 0.5) * 6,
 				y + (Math.random() - 0.5) * 6
@@ -662,7 +547,7 @@ export class ZombieSystem {
 		}
 	}
 
-	private updateBlood(dt: number): void {
+	updateBlood(dt) {
 		if (this.bloodParticles.length === 0) return;
 
 		const drag = Math.exp(-Config.Blood.Drag * dt);
@@ -696,7 +581,7 @@ export class ZombieSystem {
 		}
 	}
 
-	private clearBlood(): void {
+	clearBlood() {
 		for (const p of this.bloodParticles) {
 			try { p.instance.destroy(); } catch {}
 		}
@@ -705,7 +590,7 @@ export class ZombieSystem {
 
 	// --- Работа с Pathfinding ---
 
-	private requestPath(entity: ZombieEntity, target?: PathNodePoint | null): void {
+	requestPath(entity, target) {
 		const pf = this.getPathfinding(entity.instance);
 		if (!pf) {
 			if (Config.ZombieMotion.Debug) {
@@ -725,7 +610,7 @@ export class ZombieSystem {
 
 		entity.isFindingPath = true;
 
-		const objectsMap = this.runtime.objects as unknown as Record<string, unknown>;
+		const objectsMap = this.runtime.objects;
 		const obstacleClass = objectsMap[Config.ObstacleFamilyName];
 
 		if (!this.obstacleMapRegenerated && obstacleClass && typeof pf.addObstacle === "function") {
@@ -737,9 +622,9 @@ export class ZombieSystem {
 
 		const regenFn =
 			typeof pf.regenerateMap === "function"
-				? () => pf.regenerateMap!()
+				? () => pf.regenerateMap()
 				: typeof pf.regenerateObstacleMap === "function"
-					? () => pf.regenerateObstacleMap!()
+					? () => pf.regenerateObstacleMap()
 					: null;
 
 		const mapPromise =
@@ -792,12 +677,12 @@ export class ZombieSystem {
 			});
 	}
 
-	private getPathfinding(instance: IWorldInstance): IPathfindingBehavior | null {
-		const behaviors = (instance as unknown as { behaviors?: Record<string, unknown> }).behaviors;
+	getPathfinding(instance) {
+		const behaviors = instance.behaviors;
 		if (!behaviors) return null;
 
 		const proto = Object.getPrototypeOf(behaviors);
-		const keys = new Set<string>([
+		const keys = new Set([
 			"Pathfinding",
 			"ПоискПути",
 			...Object.keys(behaviors),
@@ -807,17 +692,17 @@ export class ZombieSystem {
 
 		for (const key of keys) {
 			if (key === "constructor") continue;
-			const raw = behaviors[key] as Partial<IPathfindingBehavior> | undefined;
+			const raw = behaviors[key];
 			if (raw && typeof raw.findPath === "function") {
-				return raw as IPathfindingBehavior;
+				return raw;
 			}
 		}
 
 		return null;
 	}
 
-	private extractPathNodes(pf: IPathfindingBehavior): PathNodePoint[] {
-		const nodes: PathNodePoint[] = [];
+	extractPathNodes(pf) {
+		const nodes = [];
 
 		if (typeof pf.getAllNodes === "function") {
 			const all = pf.getAllNodes();
@@ -842,16 +727,16 @@ export class ZombieSystem {
 
 		const getX =
 			typeof pf.getNodeX === "function"
-				? (i: number) => pf.getNodeX!(i)
+				? (i) => pf.getNodeX(i)
 				: typeof pf.getNodeXAt === "function"
-					? (i: number) => pf.getNodeXAt!(i)
+					? (i) => pf.getNodeXAt(i)
 					: null;
 
 		const getY =
 			typeof pf.getNodeY === "function"
-				? (i: number) => pf.getNodeY!(i)
+				? (i) => pf.getNodeY(i)
 				: typeof pf.getNodeYAt === "function"
-					? (i: number) => pf.getNodeYAt!(i)
+					? (i) => pf.getNodeYAt(i)
 					: null;
 
 		if (getX && getY) {

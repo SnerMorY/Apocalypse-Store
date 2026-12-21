@@ -1,6 +1,6 @@
 export const Config = {
 	// Стартовое состояние и скорость времени
-	InitialState: "MENU" as const,
+	InitialState: "MENU",
 	TimeScale: {
 		Default: 1.0,
 		Draft: 0.25,
@@ -81,7 +81,7 @@ export const Config = {
 		Smoothness: 6,
 	},
 
-Barricades: {
+	Barricades: {
 		HitboxObjectName: "BarricadeHitbox",
 		PlankObjectName: "BarricadePlank",
 		RepairBarObjectName: "BarricadeRepairBar",
@@ -197,7 +197,7 @@ Barricades: {
 			hp: 3,
 			speed: 130,
 			damage: 1,
-			targetType: "player" as const,
+			targetType: "player",
 		},
 		Runner: {
 			objectName: "Runner", // позже заменишь на спрайт бегуна
@@ -205,7 +205,7 @@ Barricades: {
 			hp: 2,
 			speed: 210,
 			damage: 1,
-			targetType: "player" as const,
+			targetType: "player",
 		},
 		Boss: {
 			objectName: "Boss", // позже заменишь на спрайт босса
@@ -213,13 +213,13 @@ Barricades: {
 			hp: 25,
 			speed: 95,
 			damage: 2,
-			targetType: "player" as const,
+			targetType: "player",
 		},
 	},
 
 	// Настройка волн и пауз
 	PrepTime: 5,           // Передышка между волнами (сек)
-	
+
 	// Драфт карточек
 	Draft: {
 		CardsCount: 3,         // Сколько карточек предлагать на выбор
@@ -231,10 +231,10 @@ Barricades: {
 			legendary: 3,
 		},
 		Rarities: {
-			common: { label: "Обычная", colorRgb: [0.92, 0.92, 0.95] as [number, number, number] },
-			rare: { label: "Редкая", colorRgb: [0.35, 0.65, 1.0] as [number, number, number] },
-			epic: { label: "Эпическая", colorRgb: [0.75, 0.4, 1.0] as [number, number, number] },
-			legendary: { label: "Легендарная", colorRgb: [1.0, 0.78, 0.2] as [number, number, number] },
+			common: { label: "Обычная", colorRgb: [0.92, 0.92, 0.95] },
+			rare: { label: "Редкая", colorRgb: [0.35, 0.65, 1.0] },
+			epic: { label: "Эпическая", colorRgb: [0.75, 0.4, 1.0] },
+			legendary: { label: "Легендарная", colorRgb: [1.0, 0.78, 0.2] },
 		},
 		Categories: {
 			combat: { label: "Бой" },
@@ -271,6 +271,4 @@ Barricades: {
 	},
 
 
-} as const;
-
-export type GameConfig = typeof Config;
+};
