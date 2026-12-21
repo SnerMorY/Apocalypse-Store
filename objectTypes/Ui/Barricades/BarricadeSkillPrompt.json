@@ -1,0 +1,10 @@
+{
+	"name": "BarricadeSkillPrompt",
+	"plugin-id": "Text",
+	"sid": 178756155474311,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

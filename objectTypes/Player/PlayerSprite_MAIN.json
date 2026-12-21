@@ -1,0 +1,104 @@
+{
+	"name": "PlayerSprite_MAIN",
+	"plugin-id": "Sprite",
+	"sid": 500455998689791,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [
+		{
+			"name": "FireRate",
+			"type": "number",
+			"desc": "",
+			"show": true,
+			"sid": 203668034104709
+		},
+		{
+			"name": "HP",
+			"type": "number",
+			"desc": "",
+			"show": true,
+			"sid": 803413610595057
+		}
+	],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 256,
+						"height": 256,
+						"originX": 0.2734375,
+						"originY": 0.53125,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 3157896,
+						"collisionPoly": {
+							"points": [
+								1,
+								0.34285714285714286,
+								1,
+								0.6,
+								0.9767441860465116,
+								0.6571428571428571,
+								0.9302325581395349,
+								0.7142857142857143,
+								0.6046511627906976,
+								0.9428571428571428,
+								0.5348837209302326,
+								0.9714285714285714,
+								0.4418604651162791,
+								0.9714285714285714,
+								0.37209302325581395,
+								0.9428571428571428,
+								0.06976744186046513,
+								0.7142857142857143,
+								0.023255813953488413,
+								0.6571428571428571,
+								0,
+								0.6,
+								0,
+								0.34285714285714286,
+								0.023255813953488413,
+								0.2857142857142857,
+								0.2093023255813954,
+								0.08571428571428572,
+								0.2790697674418605,
+								0.02857142857142857,
+								0.34883720930232553,
+								0,
+								0.6511627906976745,
+								0,
+								0.7209302325581395,
+								0.02857142857142857,
+								0.9767441860465116,
+								0.2857142857142857
+							]
+						},
+						"useCollisionPoly": true,
+						"imagePoints": [
+							{
+								"name": "Weapon",
+								"x": 0.78125,
+								"y": 0.53125
+							}
+						],
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 157811091630336,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

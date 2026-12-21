@@ -12,7 +12,7 @@
 			{
 				"frames": [
 					{
-						"width": 19,
+						"width": 20,
 						"height": 10,
 						"originX": 0.5,
 						"originY": 0.5,
@@ -20,11 +20,23 @@
 						"exportFormat": "lossless",
 						"exportQuality": 0.8,
 						"fileType": "image/png",
-						"imageSpriteId": 4125018,
+						"imageSpriteId": 1198647,
+						"collisionPoly": {
+							"points": [
+								0,
+								1,
+								0,
+								0,
+								1,
+								0,
+								1,
+								1
+							]
+						},
 						"useCollisionPoly": true,
 						"imagePoints": [
 							{
-								"name": "Дуло",
+								"name": "FirePoint",
 								"x": 1,
 								"y": 0.5
 							}
