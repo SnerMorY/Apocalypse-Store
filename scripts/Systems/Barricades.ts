@@ -2,6 +2,7 @@ import { Config } from "../Core/Config.ts";
 import { GameState } from "../Core/GameState.ts";
 import { getBounds } from "../Core/Collision.ts";
 import { PlayerSystem } from "./Player.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 
 interface PlankVisual {
 	instance: IWorldInstance;
@@ -50,6 +51,7 @@ export class BarricadesSystem {
 	private runtime: IRuntime;
 	private gameState: GameState;
 	private playerSystem: PlayerSystem;
+	private audio: AudioSystem;
 
 	private barricades: BarricadeEntry[] = [];
 	private repairBar: IWorldInstance | null = null;
@@ -78,10 +80,16 @@ export class BarricadesSystem {
 
 	private onPlankNailedCallback?: (x: number, y: number, radius: number, force: number) => void;
 
-	constructor(runtime: IRuntime, gameState: GameState, playerSystem: PlayerSystem) {
+	constructor(
+		runtime: IRuntime,
+		gameState: GameState,
+		playerSystem: PlayerSystem,
+		audio: AudioSystem
+	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
+		this.audio = audio;
 
 		this.bindSkillCheckInput();
 	}
@@ -229,6 +237,7 @@ export class BarricadesSystem {
 				Config.Barricades.BreakCameraShake.magnitude,
 				Config.Barricades.BreakCameraShake.duration
 			);
+			this.audio.playWoodBreak(false, entry.hitbox.x, entry.hitbox.y);
 		}
 
 		return entry.hp <= 0;
@@ -395,6 +404,7 @@ export class BarricadesSystem {
 
 		const pushForce = isPerfectSkillCheck ? cfg.SkillPushForce : cfg.NailPushForce;
 		this.onPlankNailedCallback?.(entry.hitbox.x, entry.hitbox.y, cfg.NailPushRadius, pushForce);
+		this.audio.playWoodRepair(isPerfectSkillCheck);
 
 		if (isPerfectSkillCheck) {
 			this.playerSystem.shakeCamera(4, 0.09);

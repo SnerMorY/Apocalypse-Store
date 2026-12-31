@@ -4,7 +4,7 @@ export const Config = {
 	TimeScale: {
 		Default: 1.0,
 		Draft: 0.25,
-		Paused: 0, // Полная остановка мира (меню паузы)
+		Paused: 0,
 	},
 
 	// Лэйауты
@@ -45,13 +45,13 @@ export const Config = {
 
 	// Игрок
 	PlayerSpawn: { x: 916, y: 600 },
-	PlayerSpeed: 350,
+	PlayerSpeed: 230,
 	PlayerMaxHP: 5,
 	PlayerInvulnDuration: 0.8,
 
 	// Динамика и мягкие коллизии игрока
 	PlayerMotion: {
-		AccelRate: 18,            // Плавность разгона (больше = резче отклик)
+		AccelRate: 18,            // Плавность разгона
 		DecelRate: 14,            // Плавность остановки / инерция
 		RadiusFactor: 0.44,       // Радиус коллизии относительно размера хитбокса
 		SoftPenetrationLimit: 8,  // До N px — мягкое выталкивание, глубже — резкое
@@ -154,10 +154,9 @@ Barricades: {
 		SoftPenetrationLimit: 8,
 		SoftPushStiffness: 14,
 		CollisionIterations: 2,
-		Debug: false, // Включает логи Pathfinding в консоль (F12)
+		Debug: false,
 	},
 
-	// Эффект крови при попадании в зомби (брызги + пятна на полу)
 	Blood: {
 		ObjectName: "BloodSplatter", // Фолбэк на ShellCasing, если спрайт ещё не создан
 		ParticlesPerHit: 5,
@@ -172,7 +171,6 @@ Barricades: {
 		SpreadRad: 2.8,              // Разброс конуса брызг по направлению выстрела
 	},
 
-	// Кастомный HP-бар над зомби
 	ZombieHpBar: {
 		BgObjectName: "ZombieHpBarBg",     // Подложка (Origin: центр)
 		FillObjectName: "ZombieHpBarFill", // Заполнитель (Origin: слева по центру)
@@ -189,7 +187,6 @@ Barricades: {
 		TintFillByHp: true,                // false — если нарисовал свой цветной заполнитель
 	},
 
-	// Виды зомби (добавили spawnerName и босса)
 	Zombies: {
 		Walker: {
 			objectName: "Zombie",
@@ -200,7 +197,7 @@ Barricades: {
 			targetType: "player" as const,
 		},
 		Runner: {
-			objectName: "Runner", // позже заменишь на спрайт бегуна
+			objectName: "Runner",
 			spawnerName: "RunnerSpawner",
 			hp: 2,
 			speed: 210,
@@ -208,7 +205,7 @@ Barricades: {
 			targetType: "player" as const,
 		},
 		Boss: {
-			objectName: "Boss", // позже заменишь на спрайт босса
+			objectName: "Boss",
 			spawnerName: "BossSpawner",
 			hp: 25,
 			speed: 95,
@@ -217,13 +214,41 @@ Barricades: {
 		},
 	},
 
-	// Настройка волн и пауз
-	PrepTime: 5,           // Передышка между волнами (сек)
+	Boss: {
+		ObjectName: "Boss",
+		CleaverObjectName: "BossCleaver",
+		SpawnerName: "BossSpawner",
+		MaxHp: 100,
+		Damage: 2,
+		SpeedPhase1: 140,
+		SpeedPhase2: 175,
+		AttackTriggerRange: 55,
+		AttackHitRadius: 65,
+		AttackWindup: 0.45,
+		AttackRecover: 0.35,
+		ChargeWindup: 0.6,
+		ChargeSpeed: 360,
+		ChargeDistance: 240,
+		ChargeCooldown: 6.0,
+		StunDuration: 1.0,
+		EndlessSpawnInterval: 3.5,
+		MaxAliveZombiesWithBoss: 5,
+		ThrowWindup: 0.35,
+		ThrowSpeed: 540,
+		ThrowDistance: 340,
+		ThrowCooldown: 6.5,
+		LeapWindup: 0.42,
+		LeapDuration: 0.55,
+		LeapRadius: 85,
+		LeapCooldown: 7.5,
+		Phase2CooldownMult: 0.6,
+	},
+
+	PrepTime: 5,
 	
-	// Драфт карточек
 	Draft: {
-		CardsCount: 3,         // Сколько карточек предлагать на выбор
-		SelectionTime: 10,     // Секунд на выбор (в реальном времени)
+		CardsCount: 3,
+		SelectionTime: 10,
 		RarityWeights: {
 			common: 60,
 			rare: 25,
@@ -246,17 +271,18 @@ Barricades: {
 	},
 
 	Waves: [
-		{ spawnInterval: 1.4, enemies: { Walker: 2 } },
-		{ spawnInterval: 1.2, enemies: { Walker: 2, Runner: 1 } },
-		{ spawnInterval: 1.0, enemies: { Walker: 3, Runner: 2 } },
-		{ spawnInterval: 0.9, enemies: { Walker: 4, Runner: 2 } },
-		{ spawnInterval: 1.1, enemies: { Walker: 3, Runner: 2, Boss: 1 } },
+		{ spawnInterval: 3.5, enemies: { Walker: 8 } },
+		{ spawnInterval: 3.0, enemies: { Walker: 9, Runner: 2 } },
+		{ spawnInterval: 2.5, enemies: { Walker: 11, Runner: 3 } },
+		{ spawnInterval: 2.2, enemies: { Walker: 13, Runner: 5 } },
+		{ spawnInterval: 1.8, enemies: { Walker: 16, Runner: 6 } },
+		{ spawnInterval: 1.7, enemies: { Walker: 18, Runner: 8 } },
+		{ spawnInterval: 1.5, enemies: { Walker: 21, Runner: 9 } },
+		{ spawnInterval: 1.5, enemies: { Walker: 23, Runner: 10 } },
+		{ spawnInterval: 1.3, enemies: { Walker: 24, Runner: 12 } },
+		{ spawnInterval: 4.0, enemies: { isBossWave: true, Walker: 11, Runner: 4 } },
 	],
 
-	// Поведение таймера забега для каждого состояния игры:
-	// "paused" — стоит на месте
-	// "scaled" — идёт с учётом runtime.timeScale (замедляется в слоу-мо)
-	// "real"   — идёт в реальном времени, игнорируя timeScale
 	RunTimer: {
 		ModeByState: {
 			MENU: "paused",

@@ -136,7 +136,15 @@
 							"HudTimerText",
 							"HudWaveText",
 							"HudZombiesText",
-							"HudAmmoText"
+							"HudAmmoText",
+							"BulletIcon",
+							"ClockIcon",
+							"ExclamationIcon",
+							"HeartIcon",
+							"LowHpVignette",
+							"BossNameText",
+							"BossHpBar",
+							"BossHpBg"
 						],
 						"subfolders": [],
 						"name": "Hud"
@@ -202,10 +210,7 @@
 				"name": "Ui"
 			},
 			{
-				"items": [
-					"ZombieHpBarBg",
-					"ZombieHpBarFill"
-				],
+				"items": [],
 				"subfolders": [
 					{
 						"items": [
@@ -219,15 +224,19 @@
 					{
 						"items": [
 							"Zombie",
-							"Boss",
-							"Runner"
+							"Runner",
+							"Boss"
 						],
 						"subfolders": [],
 						"name": "Instances"
 					},
 					{
 						"items": [
-							"BloodSplatter"
+							"BloodSplatter",
+							"BossChargeLine",
+							"BossCleaver",
+							"ZombieHpBarBg",
+							"ZombieHpBarFill"
 						],
 						"subfolders": [],
 						"name": "Particles"
@@ -240,14 +249,16 @@
 				"subfolders": [
 					{
 						"items": [
-							"WallTile"
+							"WallTile",
+							"WallTile2"
 						],
 						"subfolders": [],
 						"name": "Walls"
 					},
 					{
 						"items": [
-							"FloorTile"
+							"FloorTile",
+							"GrassTile"
 						],
 						"subfolders": [],
 						"name": "Floors"
@@ -267,6 +278,20 @@
 						],
 						"subfolders": [],
 						"name": "Ambient"
+					},
+					{
+						"items": [
+							"Bin",
+							"Box",
+							"Cart",
+							"CashRegister",
+							"Freezer",
+							"Poddon",
+							"Shelf",
+							"Blood"
+						],
+						"subfolders": [],
+						"name": "Obstacles"
 					}
 				],
 				"name": "Map"
@@ -278,8 +303,9 @@
 	"containers": [],
 	"families": {
 		"items": [
-			"Obstacle",
-			"Enemy"
+			"TileObstacle",
+			"Enemy",
+			"SpriteObstacle"
 		],
 		"subfolders": []
 	},
@@ -329,6 +355,22 @@
 							"name": "Collision.ts",
 							"type": "application/typescript",
 							"sid": 378323233957213,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "EnemyMovement.ts",
+							"type": "application/typescript",
+							"sid": 339426714864889,
+							"script-info": {
+								"purpose": "none"
+							}
+						},
+						{
+							"name": "AudioSystem.ts",
+							"type": "application/typescript",
+							"sid": 719478276323801,
 							"script-info": {
 								"purpose": "none"
 							}
@@ -386,6 +428,14 @@
 							"script-info": {
 								"purpose": "none"
 							}
+						},
+						{
+							"name": "Boss.ts",
+							"type": "application/typescript",
+							"sid": 720682785426538,
+							"script-info": {
+								"purpose": "none"
+							}
 						}
 					],
 					"subfolders": [],
@@ -440,6 +490,14 @@
 							"script-info": {
 								"purpose": "none"
 							}
+						},
+						{
+							"name": "BossUi.ts",
+							"type": "application/typescript",
+							"sid": 447477640483312,
+							"script-info": {
+								"purpose": "none"
+							}
 						}
 					],
 					"subfolders": [],
@@ -448,15 +506,112 @@
 			]
 		},
 		"sound": {
-			"items": [],
+			"items": [
+				{
+					"name": "Dash.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 915207950843255,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Gong.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 891434910860191,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Gunshot.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 955470149918684,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Lose.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 301820389061349,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "PlayerHit.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 998870808242799,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "PowerUp.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 708148006351351,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Reload.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 800823565884654,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "UiClick.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 615185657569788,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Victory.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 992257490256310,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "WoodBreak.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 371575529933682,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "ZombieGrowl.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 594114804165321,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "ZombieHit.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 273818063767998,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"music": {
 			"items": [
 				{
-					"name": "MainTheme.webm",
+					"name": "MainMusic.webm",
 					"type": "audio/webm; codecs=opus",
-					"sid": 406465877440185,
+					"sid": 484294101930835,
 					"file-info": {
 						"purpose": "none"
 					}

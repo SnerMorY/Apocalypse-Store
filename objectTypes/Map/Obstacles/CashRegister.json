@@ -1,0 +1,62 @@
+{
+	"name": "CashRegister",
+	"plugin-id": "Sprite",
+	"sid": 501481400551870,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 195,
+						"height": 451,
+						"originX": 0.5128205128205128,
+						"originY": 0.5011086474501109,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 1231600,
+						"collisionPoly": {
+							"points": [
+								0.6377622377622378,
+								0.0036283007458173763,
+								0.9034965034965036,
+								0.02257609352953033,
+								0.9930069930069929,
+								0.5635960491836324,
+								0.8895104895104896,
+								0.9921386817173956,
+								0.35337995337995337,
+								0.9977827050997783,
+								0.220979020979021,
+								0.9889135254988913,
+								0.03170163170163169,
+								0.6744607941947188,
+								0.009324009324009315,
+								0.5688369280387019,
+								0.22750582750582748,
+								0.00846603507357388
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 705221477914840,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

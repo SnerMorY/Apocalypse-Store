@@ -1,0 +1,58 @@
+{
+	"name": "Shelf",
+	"plugin-id": "Sprite",
+	"sid": 351929728292829,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 257,
+						"height": 82,
+						"originX": 0.5038910505836576,
+						"originY": 0.5365853658536586,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 4178753,
+						"collisionPoly": {
+							"points": [
+								0.9325477538026177,
+								0.09277993348115302,
+								0.9896243256986204,
+								0.3122574833702882,
+								0.9981663976830562,
+								0.7172602549889135,
+								0.9220643018217192,
+								0.9816033813747228,
+								0.07290469136894233,
+								0.980390798226164,
+								0.015439843473646978,
+								0.7645509977827052,
+								0.08028193535550052,
+								0.08792960088691797
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 223124940185101,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

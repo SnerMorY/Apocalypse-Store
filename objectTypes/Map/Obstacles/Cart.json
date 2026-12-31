@@ -1,0 +1,56 @@
+{
+	"name": "Cart",
+	"plugin-id": "Sprite",
+	"sid": 283061213414646,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 86,
+						"height": 58,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 678056,
+						"collisionPoly": {
+							"points": [
+								0.03488372093023256,
+								0.02203065134099618,
+								0.8617571059431525,
+								0.11206896551724138,
+								0.9838501291989664,
+								0.23467432950191577,
+								0.9715762273901809,
+								0.8256704980842912,
+								0.849483204134367,
+								0.9070881226053641,
+								0.009689922480620141,
+								0.9530651340996168
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 402054992879735,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

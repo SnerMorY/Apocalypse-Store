@@ -1,0 +1,60 @@
+{
+	"name": "Poddon",
+	"plugin-id": "Sprite",
+	"sid": 667087731853185,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 177,
+						"height": 166,
+						"originX": 0.519774011299435,
+						"originY": 0.4939759036144578,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 7824656,
+						"collisionPoly": {
+							"points": [
+								0.8347457627118644,
+								0,
+								0.9774011299435028,
+								0.11596385542168679,
+								1,
+								0.8087349397590361,
+								0.911723163841808,
+								0.9533132530120482,
+								0.1998587570621469,
+								1,
+								0.06567796610169492,
+								0.8757530120481928,
+								0.021892655367231638,
+								0.19352409638554216,
+								0.13559322033898302,
+								0.04292168674698795
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 301048241804241,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

@@ -1,5 +1,6 @@
 import { Config } from "../Core/Config.ts";
 import { GameState } from "../Core/GameState.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 import { DraftCardDefinition, DraftSystem } from "../Systems/DraftCards.ts";
 
 interface TextTemplate {
@@ -59,6 +60,9 @@ export class DraftUi {
 	private runtime: IRuntime;
 	private gameState: GameState;
 	private draftSystem: DraftSystem;
+	private audio: AudioSystem;
+
+	private lastTickSecond: number = -1;
 
 	private template: CardTemplate | null = null;
 	private slots: CardSlot[] = [];
@@ -72,10 +76,16 @@ export class DraftUi {
 	private appearElapsed: number = 0;
 	private isBound: boolean = false;
 
-	constructor(runtime: IRuntime, gameState: GameState, draftSystem: DraftSystem) {
+	constructor(
+		runtime: IRuntime,
+		gameState: GameState,
+		draftSystem: DraftSystem,
+		audio: AudioSystem
+	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.draftSystem = draftSystem;
+		this.audio = audio;
 
 		this.bindInput();
 
@@ -317,6 +327,8 @@ export class DraftUi {
 		this.pendingSelectIndex = index;
 		this.confirmTimer = 0.22;
 
+		this.audio.playCardPick();
+
 		slot.currentScale = 1.18;
 		slot.currentOffsetY = -18;
 		this.applySlotTransform(slot);
@@ -325,6 +337,7 @@ export class DraftUi {
 	// --- Анимации и таймер ---
 
 	private onDraftOpened(cards: DraftCardDefinition[]): void {
+		this.lastTickSecond = -1
 		this.appearElapsed = 0;
 		this.isConfirming = false;
 		this.confirmTimer = 0;
@@ -347,6 +360,13 @@ export class DraftUi {
 			const t = 1 - progress / redThreshold;
 			const gb = lerp(1, 0.15, t);
 			this.timerFill.colorRgb = [1, gb, gb];
+		}
+
+		const timeLeft = this.draftSystem.getTimeLeft();
+		const sec = Math.ceil(timeLeft);
+		if (timeLeft > 0 && sec <= 3 && sec !== this.lastTickSecond) {
+			this.lastTickSecond = sec;
+			this.audio.playTimerTick();
 		}
 	}
 
@@ -385,7 +405,9 @@ export class DraftUi {
 
 			const isHovered = i === hoveredIndex;
 			if (isHovered && !slot.wasHovered) {
-				// TODO: звук наведения на карточку
+				if (isHovered && !slot.wasHovered) {
+					this.audio.playUiHover();
+				}
 			}
 			slot.wasHovered = isHovered;
 

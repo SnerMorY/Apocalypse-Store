@@ -1,6 +1,11 @@
 import { Config } from "./Config.ts";
 
 export type CollisionTag = (typeof Config.CollisionTags)[keyof typeof Config.CollisionTags];
+type ObjectClassLike = {
+	instances?: () => Iterable<unknown>;
+};
+
+const COLLISION_FAMILIES = ["TileObstacle", "SpriteObstacle"] as const;
 
 export interface BoxBounds {
 	left: number;
@@ -25,56 +30,78 @@ function clamp(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(max, value));
 }
 
-/**
- * Возвращает все инстансы, у которых есть нужный тег.
- * Если в проекте есть Family "Obstacle" — берёт из него (быстрее),
- * иначе сканирует слой Main.
- */
-export function getObstaclesByTag(runtime: IRuntime, tag: CollisionTag): IWorldInstance[] {
-	const objectsMap = runtime.objects as unknown as Record<
-		string,
-		{ instances?: () => Iterable<unknown> } | undefined
-	>;
+function matchesTag(raw: unknown, tag: CollisionTag): boolean {
+	const inst = raw as {
+		hasTags?: (t: string) => boolean;
+		tags?: Iterable<string> | Set<string>;
+		objectType?: { tags?: Iterable<string> | Set<string> };
+		instVars?: Record<string, unknown>;
+	};
+	if (!inst) return false;
 
-	// Быстрый путь: если в проекте создано Family "Obstacle"
-	const obstacleFamily = objectsMap[Config.ObstacleFamilyName];
-	if (obstacleFamily && typeof obstacleFamily.instances === "function") {
-		const result: IWorldInstance[] = [];
-		for (const raw of obstacleFamily.instances()) {
-			const inst = raw as Partial<IWorldInstance>;
-			if (typeof inst.hasTags === "function" && inst.hasTags(tag)) {
-				result.push(inst as IWorldInstance);
-			}
-		}
-		if (tag === Config.CollisionTags.Player) {
-			const barricades = objectsMap[Config.Barricades.HitboxObjectName];
-			if (barricades && typeof barricades.instances === "function") {
-				for (const raw of barricades.instances()) {
-					result.push(raw as IWorldInstance);
-				}
-			}
-		}
-		return result;
+	if (typeof inst.hasTags === "function") {
+		try {
+			if (inst.hasTags(tag)) return true;
+		} catch {}
 	}
 
-	// Фоллбэк: если Family нет, перебираем объекты на слое Main
-	const mainLayer = runtime.layout.getLayer(Config.Layers.Main);
+	for (const col of [inst.tags, inst.objectType?.tags]) {
+		if (!col) continue;
+		if (typeof (col as Set<string>).has === "function" && (col as Set<string>).has(tag)) {
+			return true;
+		}
+		if (Array.isArray(col) && col.includes(tag)) return true;
+	}
+
+	const rawTagStr = inst.instVars?.Tags ?? inst.instVars?.tags ?? inst.instVars?.CollisionTags;
+	if (typeof rawTagStr === "string") {
+		const list = rawTagStr.split(/[\s,;]+/).filter(Boolean);
+		if (list.includes(tag)) return true;
+	}
+
+	return false;
+}
+
+export function getObstaclesByTag(runtime: IRuntime, tag: CollisionTag): IWorldInstance[] {
+	const objectsMap = runtime.objects as unknown as Record<string, ObjectClassLike | undefined>;
+	const mainLayer = runtime.layout?.getLayer?.(Config.Layers.Main);
 	const unique = new Set<IWorldInstance>();
 
-	for (const objClass of Object.values(objectsMap)) {
-		if (!objClass || typeof objClass.instances !== "function") continue;
+	const collectFromFamily = (familyName: string, requireTagMatch: boolean): void => {
+		const family = objectsMap[familyName];
+		if (!family || typeof family.instances !== "function") return;
 
-		for (const raw of objClass.instances()) {
-			const inst = raw as Partial<IWorldInstance>;
-			if (
-				inst &&
-				typeof inst.hasTags === "function" &&
-				inst.layer === mainLayer &&
-				inst.hasTags(tag)
-			) {
+		for (const raw of family.instances()) {
+			const inst = raw as Partial<IWorldInstance> | undefined;
+			if (!inst || typeof inst.x !== "number" || typeof inst.y !== "number") continue;
+			if (mainLayer && inst.layer && inst.layer !== mainLayer) continue;
+
+			if (!requireTagMatch || matchesTag(inst, tag)) {
 				unique.add(inst as IWorldInstance);
 			}
 		}
+	};
+
+	// 1. Сначала собираем из семейств TileObstacle и SpriteObstacle с фильтром по тегу
+	for (const familyName of COLLISION_FAMILIES) {
+		collectFromFamily(familyName, true);
+	}
+
+	// 2. Если теги в рантайме не читаются, но объекты уже разложены по семействам — берём их целиком
+	if (unique.size === 0) {
+		for (const familyName of COLLISION_FAMILIES) {
+			collectFromFamily(familyName, false);
+		}
+	}
+
+	// 3. Совместимость со старым ObstacleFamilyName (если в проекте ещё используется)
+	if (Config.ObstacleFamilyName && !COLLISION_FAMILIES.includes(Config.ObstacleFamilyName as never)) {
+		collectFromFamily(Config.ObstacleFamilyName, true);
+	}
+
+	// 4. Баррикады для коллизии игрока
+	if (tag === Config.CollisionTags.Player) {
+		collectFromFamily(Config.Barricades.HitboxObjectName, false);
 	}
 
 	return Array.from(unique);

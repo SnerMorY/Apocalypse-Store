@@ -1,0 +1,10 @@
+{
+	"name": "BossNameText",
+	"plugin-id": "Text",
+	"sid": 528732623171633,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": []
+}

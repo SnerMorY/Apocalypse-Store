@@ -1,9 +1,12 @@
 import { Config } from "../Core/Config.ts";
 import { GameState } from "../Core/GameState.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 import { ZombieSystem, ZombieTypeId } from "./Zombies.ts";
+import { BossSystem } from "./Boss.ts";
 
 interface WaveDefinition {
 	spawnInterval: number;
+	isBossWave?: boolean;
 	enemies: Partial<Record<ZombieTypeId, number>>;
 }
 
@@ -11,6 +14,8 @@ export class WaveSystem {
 	private runtime: IRuntime;
 	private gameState: GameState;
 	private zombieSystem: ZombieSystem;
+	private bossSystem: BossSystem;
+	private audio: AudioSystem;
 
 	private currentWaveIndex: number = 0;
 	private spawnQueue: ZombieTypeId[] = [];
@@ -18,16 +23,26 @@ export class WaveSystem {
 
 	private prepTimer: number = 0;
 	private runTime: number = 0;
+	private combatTime: number = 0;
+	private delayDraftTimestamp: number = 0;
 	private lastRealTimestamp: number = 0;
 	private zombiesKilled: number = 0;
 
-    private isTimerPaused: boolean = false;
+	private isTimerPaused: boolean = false;
 	private timerScale: number = 1;
 
-	constructor(runtime: IRuntime, gameState: GameState, zombieSystem: ZombieSystem) {
+	constructor(
+		runtime: IRuntime,
+		gameState: GameState,
+		zombieSystem: ZombieSystem,
+		bossSystem: BossSystem,
+		audio: AudioSystem
+	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.zombieSystem = zombieSystem;
+		this.bossSystem = bossSystem;
+		this.audio = audio;
 
 		this.zombieSystem.setOnZombieKilled((_type: ZombieTypeId) => {
 			this.zombiesKilled++;
@@ -40,6 +55,8 @@ export class WaveSystem {
 		this.spawnTimer = 0;
 		this.prepTimer = 0;
 		this.runTime = 0;
+		this.combatTime = 0;
+		this.delayDraftTimestamp = 0;
 		this.zombiesKilled = 0;
 		this.isTimerPaused = false;
 		this.timerScale = 1;
@@ -48,7 +65,7 @@ export class WaveSystem {
 		this.startWave(0);
 	}
 
-    /** Принудительно поставить таймер на паузу или снять с неё */
+	/** Принудительно поставить таймер на паузу или снять с неё */
 	public setTimerPaused(paused: boolean): void {
 		this.isTimerPaused = paused;
 	}
@@ -68,7 +85,7 @@ export class WaveSystem {
 		this.prepTimer = 0;
 	}
 
-	/** Вызов из будущего DraftCards.ts, когда игрок выбрал карточку */
+	/** Вызов из DraftCards.ts, когда игрок выбрал карточку */
 	public completeDraft(): void {
 		if (!this.gameState.is("WAVE_DRAFT")) return;
 
@@ -116,6 +133,12 @@ export class WaveSystem {
 		return Config.Waves.length;
 	}
 
+	/** Используется в HudUi.ts, чтобы скрыть плашку «Зомби: кол-во» на волне босса */
+	public isBossWave(): boolean {
+		const wave = Config.Waves[this.currentWaveIndex] as WaveDefinition | undefined;
+		return Boolean(wave?.isBossWave) || this.currentWaveIndex >= Config.Waves.length - 1;
+	}
+
 	/** Только живые зомби на карте (без спойлеров очереди спавна) */
 	public getAliveZombies(): number {
 		return this.zombieSystem.getAliveCount();
@@ -140,6 +163,31 @@ export class WaveSystem {
 		const wave = Config.Waves[waveIndex] as WaveDefinition | undefined;
 		if (!wave) return;
 
+		this.combatTime = 0;
+		this.delayDraftTimestamp = 0;
+		this.audio.playWaveStart(this.isBossWave());
+
+		if (this.isBossWave()) {
+			const bossSpawners = this.getSpawnerInstances(Config.Boss.SpawnerName);
+			const fallback =
+				bossSpawners.length > 0
+					? bossSpawners
+					: this.getSpawnerInstances("ZombieSpawner");
+
+			if (fallback.length > 0) {
+				const chosen = fallback[0];
+				this.bossSystem.spawn(chosen.x, chosen.y);
+			} else {
+				console.warn(
+					`[WaveSystem] Не найдено ни одного спавнера "${Config.Boss.SpawnerName}" для босса!`
+				);
+			}
+
+			this.spawnQueue = [];
+			this.spawnTimer = Config.Boss.EndlessSpawnInterval;
+			return;
+		}
+
 		this.spawnQueue = this.buildShuffledQueue(wave.enemies);
 		this.spawnTimer = 0;
 	}
@@ -148,6 +196,28 @@ export class WaveSystem {
 		const wave = Config.Waves[this.currentWaveIndex] as WaveDefinition | undefined;
 		if (!wave) return;
 
+		this.combatTime += dt;
+
+		// Финальная волна босса: бесконечный спавн зомби, пока босс жив
+		if (this.isBossWave()) {
+			if (this.bossSystem.isAlive()) {
+				this.spawnTimer -= dt;
+				if (
+					this.spawnTimer <= 0 &&
+					this.zombieSystem.getAliveCount() < Config.Boss.MaxAliveZombiesWithBoss
+				) {
+					const nextType: ZombieTypeId = Math.random() < 0.7 ? "Walker" : "Runner";
+					this.spawnEnemyAtRandomSpawner(nextType);
+					this.spawnTimer = Config.Boss.EndlessSpawnInterval;
+				}
+			} else if (this.zombieSystem.getAliveCount() === 0) {
+				// Босс убит и все оставшиеся зомби добиты -> Победа
+				this.gameState.set("VICTORY");
+			}
+			return;
+		}
+
+		// Обычные волны
 		if (this.spawnQueue.length > 0) {
 			this.spawnTimer -= dt;
 			if (this.spawnTimer <= 0) {
@@ -158,15 +228,14 @@ export class WaveSystem {
 		}
 
 		if (this.spawnQueue.length === 0 && this.zombieSystem.getAliveCount() === 0) {
-			const isLastWave = this.currentWaveIndex >= Config.Waves.length - 1;
-			if (isLastWave) {
-				this.gameState.set("VICTORY");
-			} else {
+			if (this.delayDraftTimestamp !== 0 && this.combatTime >= this.delayDraftTimestamp) {
 				this.gameState.set("WAVE_DRAFT");
+				this.delayDraftTimestamp = 0;
+			} else if (this.delayDraftTimestamp === 0) {
+				this.delayDraftTimestamp = this.combatTime + 0.5;
 			}
 		}
 	}
-
 
 	private updatePrep(realDt: number): void {
 		this.prepTimer -= realDt;

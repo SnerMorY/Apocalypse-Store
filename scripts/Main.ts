@@ -1,7 +1,9 @@
 import { Config } from "./Core/Config.ts";
 import { GameState } from "./Core/GameState.ts";
+import { AudioSystem } from "./Core/AudioSystem.ts";
 import { PlayerSystem } from "./Systems/Player.ts";
 import { ZombieSystem } from "./Systems/Zombies.ts";
+import { BossSystem } from "./Systems/Boss.ts";
 import { WeaponSystem } from "./Systems/Weapon.ts";
 import { WaveSystem } from "./Systems/Waves.ts";
 import { DraftSystem } from "./Systems/DraftCards.ts";
@@ -26,18 +28,45 @@ runOnStartup(async (runtime) => {
 });
 
 function onBeforeProjectStart(runtime: IRuntime): void {
-	const playerSystem = new PlayerSystem(runtime, gameState);
-	const barricadesSystem = new BarricadesSystem(runtime, gameState, playerSystem);
-	const zombieSystem = new ZombieSystem(runtime, gameState, playerSystem, barricadesSystem);
-	const waveSystem = new WaveSystem(runtime, gameState, zombieSystem);
-	const weaponSystem = new WeaponSystem(runtime, gameState, playerSystem, zombieSystem, barricadesSystem);
-	const draftSystem = new DraftSystem(runtime, gameState, playerSystem, weaponSystem, waveSystem, barricadesSystem);
-	uiManager = new UiManager(runtime, gameState, playerSystem, waveSystem, draftSystem, weaponSystem);
+	const audioSystem = new AudioSystem(runtime, gameState);
+	const playerSystem = new PlayerSystem(runtime, gameState, audioSystem);
+	const barricadesSystem = new BarricadesSystem(runtime, gameState, playerSystem, audioSystem);
+	const zombieSystem = new ZombieSystem(runtime, gameState, playerSystem, barricadesSystem, audioSystem);
+	const bossSystem = new BossSystem(runtime, gameState, playerSystem, barricadesSystem, audioSystem);
+	const waveSystem = new WaveSystem(runtime, gameState, zombieSystem, bossSystem, audioSystem);
+	const weaponSystem = new WeaponSystem(
+		runtime,
+		gameState,
+		playerSystem,
+		zombieSystem,
+		barricadesSystem,
+		bossSystem,
+		audioSystem
+	);
+	const draftSystem = new DraftSystem(
+		runtime,
+		gameState,
+		playerSystem,
+		weaponSystem,
+		waveSystem,
+		barricadesSystem
+	);
+	uiManager = new UiManager(
+		runtime,
+		gameState,
+		playerSystem,
+		waveSystem,
+		draftSystem,
+		weaponSystem,
+		bossSystem,
+		audioSystem
+	);
 
 	gameSystems = [
 		playerSystem,
 		barricadesSystem,
 		zombieSystem,
+		bossSystem,
 		waveSystem,
 		weaponSystem,
 		draftSystem,

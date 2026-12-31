@@ -4,11 +4,14 @@ import { PlayerSystem } from "../Systems/Player.ts";
 import { WaveSystem } from "../Systems/Waves.ts";
 import { WeaponSystem } from "../Systems/Weapon.ts";
 import { DraftSystem } from "../Systems/DraftCards.ts";
+import { BossSystem } from "../Systems/Boss.ts"
 import { MenuUi } from "./MenuUi.ts";
 import { HudUi } from "./HudUi.ts";
 import { DraftUi } from "./DraftUi.ts";
 import { PauseUi } from "./PauseUi.ts";
 import { VictoryUi } from "./VictoryUi.ts";
+import { BossUi } from "./BossUi.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 
 export class UiManager {
 	private runtime: IRuntime;
@@ -19,6 +22,7 @@ export class UiManager {
 	private draftUi: DraftUi;
 	private pauseUi: PauseUi;
 	private victoryUi: VictoryUi;
+	private bossUi: BossUi;
 
 	private draftLayerOpacity: number = 0;
 	private lastRealTimestamp: number = 0;
@@ -30,16 +34,19 @@ export class UiManager {
 		waves: WaveSystem,
 		draftSystem: DraftSystem,
 		weapon: WeaponSystem,
+		bossSystem: BossSystem,
+		audio: AudioSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.draftSystem = draftSystem;
-		this.draftUi = new DraftUi(runtime, gameState, draftSystem);
+		this.draftUi = new DraftUi(runtime, gameState, draftSystem, audio);
 
-		this.menuUi = new MenuUi(runtime, gameState);
+		this.menuUi = new MenuUi(runtime, gameState, audio);
 		this.hudUi = new HudUi(runtime, gameState, player, waves, weapon);
-		this.pauseUi = new PauseUi(runtime, gameState);
+		this.pauseUi = new PauseUi(runtime, gameState, audio);
 		this.victoryUi = new VictoryUi(runtime, gameState, waves);
+		this.bossUi = new BossUi(runtime, gameState, bossSystem);
 
 		this.gameState.subscribe(({ current }) => {
 			this.syncGameLayers(current);
@@ -53,6 +60,7 @@ export class UiManager {
 		this.draftUi.reset();
 		this.pauseUi.reset();
 		this.victoryUi.reset();
+		this.bossUi.reset();
 		this.syncGameLayers(this.gameState.current);
 
 		const draftLayer = this.runtime.layout.getLayer(Config.Layers.UiDraft);
@@ -82,6 +90,7 @@ export class UiManager {
 			this.draftUi.update(realDt);
 			this.pauseUi.update(dt, realDt);
 			this.victoryUi.update(dt, realDt);
+			this.bossUi.update(dt)
 		}
 	}
 

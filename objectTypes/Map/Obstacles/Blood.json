@@ -1,0 +1,62 @@
+{
+	"name": "Blood",
+	"plugin-id": "Sprite",
+	"sid": 986434972679186,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 95,
+						"height": 79,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 4488950,
+						"collisionPoly": {
+							"points": [
+								0.6138157894736842,
+								0.014240506329113924,
+								0.8835526315789474,
+								0.09414556962025317,
+								0.9848684210526316,
+								0.3805379746835443,
+								0.9092105263157895,
+								0.7159810126582279,
+								0.6618421052631579,
+								0.9889240506329114,
+								0.10526315789473684,
+								0.8710443037974683,
+								0.03618421052631579,
+								0.6606012658227848,
+								0.019736842105263157,
+								0.24841772151898733,
+								0.24736842105263157,
+								0.04509493670886076
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 448285734854367,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}
