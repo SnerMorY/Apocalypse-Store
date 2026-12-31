@@ -4,6 +4,8 @@ import { getObstaclesByTag } from "../Core/Collision.ts";
 import { PlayerSystem } from "./Player.ts";
 import { ZombieSystem } from "./Zombies.ts";
 import { BarricadesSystem } from "./Barricades.ts";
+import { BossSystem } from "./Boss.ts"
+import { AudioSystem } from "../Core/AudioSystem.ts";
 
 export type WeaponId = keyof typeof Config.Weapons;
 type WeaponAvailability = "ready" | "busy" | "hidden";
@@ -42,6 +44,8 @@ export class WeaponSystem {
 	private playerSystem: PlayerSystem;
 	private zombieSystem: ZombieSystem;
 	private barricadesSystem: BarricadesSystem;
+	private bossSystem: BossSystem;
+	private audio: AudioSystem;
 
 	private currentWeapon: WeaponId = "Pistol";
 	private fireCooldown: number = 0;
@@ -73,6 +77,8 @@ export class WeaponSystem {
 	private crosshairScale: number = 1;
 	private isCustomCursorActive: boolean = false;
 
+	private requireMouseRelease: boolean = false;
+
 	private bullets: ActiveBullet[] = [];
 
 	constructor(
@@ -80,18 +86,23 @@ export class WeaponSystem {
 		gameState: GameState,
 		playerSystem: PlayerSystem,
 		zombieSystem: ZombieSystem,
-		barricadesSystem: BarricadesSystem
+		barricadesSystem: BarricadesSystem,
+		bossSystem: BossSystem,
+		audio: AudioSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
 		this.zombieSystem = zombieSystem;
 		this.barricadesSystem = barricadesSystem;
+		this.bossSystem = bossSystem;
+		this.audio = audio;
 
 		this.gameState.subscribe(({ current }) => {
 			if (current !== "WAVE_COMBAT" && current !== "WAVE_PREP") {
 				this.cancelReload();
 				this.setSystemCursorVisible(true);
+				this.requireMouseRelease = true;
 			}
 		});
 
@@ -130,6 +141,8 @@ export class WeaponSystem {
 		this.ammo = this.getMaxAmmo();
 
 		this.clearAllBullets();
+
+		this.requireMouseRelease = true;
 	}
 
 	public setWeapon(weaponId: WeaponId): void {
@@ -234,6 +247,7 @@ export class WeaponSystem {
 		const baseReload = Config.Weapons[this.currentWeapon].reloadTime;
 		this.reloadDuration = Math.max(0.15, baseReload * this.reloadTimeMultiplier);
 		this.reloadTimer = this.reloadDuration;
+		this.audio.playReload();
 		return true;
 	}
 
@@ -296,11 +310,20 @@ export class WeaponSystem {
 	}
 
 	private handleShooting(gunSprite: ISpriteInstance, availability: WeaponAvailability): void {
+		const mouse = this.runtime.mouse;
+		if (!mouse) return;
+
+		const isMouseDown = mouse.isMouseButtonDown(0);
+		if (this.requireMouseRelease) {
+			if (!isMouseDown) {
+				this.requireMouseRelease = false;
+			}
+			return;
+		}
+
 		if (availability !== "ready") return;
 		if (this.fireCooldown > 0) return;
-
-		const mouse = this.runtime.mouse;
-		if (!mouse || !mouse.isMouseButtonDown(0)) return;
+		if (!isMouseDown) return;
 
 		if (this.ammo <= 0) {
 			this.startReload();
@@ -366,6 +389,7 @@ export class WeaponSystem {
 			Config.CameraShake.Shoot.magnitude,
 			Config.CameraShake.Shoot.duration
 		);
+		this.audio.playGunshot(isShotgun);
 
 		if (this.ammo <= 0) {
 			this.startReload();
@@ -576,6 +600,13 @@ export class WeaponSystem {
 
 			b.instance.x += b.vx * dt;
 			b.instance.y += b.vy * dt;
+
+			const bossHitbox = this.bossSystem.getHitbox();
+			if (bossHitbox && b.instance.testOverlap(bossHitbox)) {
+				this.bossSystem.takeDamage(b.damage, b.angle);
+				this.destroyBulletAt(i);
+				continue;
+			}
 
 			if (this.isHittingObstacle(b.instance, bulletObstacles)) {
 				this.destroyBulletAt(i);

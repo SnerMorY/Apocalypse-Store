@@ -7,6 +7,53 @@
 			"subLayers": [],
 			"instances": [
 				{
+					"type": "GrassTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 99,
+					"sid": 969198324939528,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 969198324939528,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": true,
+					"world": {
+						"x": -243.44673678682196,
+						"y": -219.25172211022834,
+						"width": 2328.0409026286916,
+						"height": 1352.8345156481619,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -4
+					}
+				},
+				{
 					"type": "FloorTile",
 					"properties": {
 						"initially-visible": true,
@@ -33,10 +80,53 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 500,
-						"y": 303.189809516635,
-						"width": 815.8748968676482,
+						"x": 448,
+						"y": 318,
+						"width": 902.6372680936905,
 						"height": 447.126739568013,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							0.8,
+							0.8,
+							0.8,
+							1
+						],
+						"angle": 0,
+						"zElevation": -3
+					}
+				},
+				{
+					"type": "FloorTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 31,
+					"sid": 681785338616769,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 366,
+						"y": 334,
+						"width": 84.07072072187701,
+						"height": 221.58584898911175,
 						"originX": 0,
 						"originY": 0,
 						"color": [
@@ -68,60 +158,9 @@
 						"blend-margin-x": 0.1,
 						"blend-margin-y": 0.1
 					},
-					"uid": 11,
-					"sid": 286935599527207,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
-					"instanceVariables": {},
-					"behaviors": {
-						"Solid": {
-							"properties": {
-								"enabled": true,
-								"use-instance-tags": true,
-								"tags": ""
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 1082,
-						"y": 517,
-						"width": 96,
-						"height": 96,
-						"originX": 0,
-						"originY": 0,
-						"color": [
-							1,
-							1,
-							1,
-							1
-						],
-						"angle": 0,
-						"zElevation": -2
-					}
-				},
-				{
-					"type": "WallTile",
-					"properties": {
-						"initially-visible": true,
-						"origin": "top-left",
-						"wrap-horizontal": "repeat",
-						"wrap-vertical": "repeat",
-						"image-offset-x": 0,
-						"image-offset-y": 0,
-						"image-scale-x": 1,
-						"image-scale-y": 1,
-						"image-angle": 0,
-						"enable-tile-randomization": false,
-						"x-random": 1,
-						"y-random": 1,
-						"angle-random": 1,
-						"blend-margin-x": 0.1,
-						"blend-margin-y": 0.1
-					},
 					"uid": 6,
 					"sid": 673122384983866,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
 					"instanceVariables": {},
 					"behaviors": {
 						"Solid": {
@@ -135,9 +174,9 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 531,
-						"y": 750,
-						"width": 755.9980384910194,
+						"x": 448,
+						"y": 765,
+						"width": 904.4713715282898,
 						"height": 32,
 						"originX": 0,
 						"originY": 0,
@@ -172,7 +211,7 @@
 					},
 					"uid": 7,
 					"sid": 229642766091719,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
 					"instanceVariables": {},
 					"behaviors": {
 						"Solid": {
@@ -186,265 +225,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 530.0019615089807,
-						"y": 302,
-						"width": 321.9980384910193,
+						"x": 342,
+						"y": 317,
+						"width": 345.83352568747125,
 						"height": 32,
-						"originX": 0,
-						"originY": 0,
-						"color": [
-							1,
-							1,
-							1,
-							1
-						],
-						"angle": 0,
-						"zElevation": -2
-					}
-				},
-				{
-					"type": "WallTile",
-					"properties": {
-						"initially-visible": true,
-						"origin": "top-left",
-						"wrap-horizontal": "repeat",
-						"wrap-vertical": "repeat",
-						"image-offset-x": 0,
-						"image-offset-y": 0,
-						"image-scale-x": 1,
-						"image-scale-y": 1,
-						"image-angle": 0,
-						"enable-tile-randomization": false,
-						"x-random": 1,
-						"y-random": 1,
-						"angle-random": 1,
-						"blend-margin-x": 0.1,
-						"blend-margin-y": 0.1
-					},
-					"uid": 8,
-					"sid": 414463009826813,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
-					"instanceVariables": {},
-					"behaviors": {
-						"Solid": {
-							"properties": {
-								"enabled": true,
-								"use-instance-tags": true,
-								"tags": ""
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 499,
-						"y": 599,
-						"width": 32,
-						"height": 182.980255446464,
-						"originX": 0,
-						"originY": 0,
-						"color": [
-							1,
-							1,
-							1,
-							1
-						],
-						"angle": 0,
-						"zElevation": -2
-					}
-				},
-				{
-					"type": "WallTile",
-					"properties": {
-						"initially-visible": true,
-						"origin": "top-left",
-						"wrap-horizontal": "repeat",
-						"wrap-vertical": "repeat",
-						"image-offset-x": 0,
-						"image-offset-y": 0,
-						"image-scale-x": 1,
-						"image-scale-y": 1,
-						"image-angle": 0,
-						"enable-tile-randomization": false,
-						"x-random": 1,
-						"y-random": 1,
-						"angle-random": 1,
-						"blend-margin-x": 0.1,
-						"blend-margin-y": 0.1
-					},
-					"uid": 12,
-					"sid": 629496583598348,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
-					"instanceVariables": {},
-					"behaviors": {
-						"Solid": {
-							"properties": {
-								"enabled": true,
-								"use-instance-tags": true,
-								"tags": ""
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 854,
-						"y": 392,
-						"width": 96,
-						"height": 96,
-						"originX": 0,
-						"originY": 0,
-						"color": [
-							1,
-							1,
-							1,
-							1
-						],
-						"angle": 0,
-						"zElevation": -2
-					}
-				},
-				{
-					"type": "WallTile",
-					"properties": {
-						"initially-visible": true,
-						"origin": "top-left",
-						"wrap-horizontal": "repeat",
-						"wrap-vertical": "repeat",
-						"image-offset-x": 0,
-						"image-offset-y": 0,
-						"image-scale-x": 1,
-						"image-scale-y": 1,
-						"image-angle": 0,
-						"enable-tile-randomization": false,
-						"x-random": 1,
-						"y-random": 1,
-						"angle-random": 1,
-						"blend-margin-x": 0.1,
-						"blend-margin-y": 0.1
-					},
-					"uid": 26,
-					"sid": 981075359921316,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
-					"instanceVariables": {},
-					"behaviors": {
-						"Solid": {
-							"properties": {
-								"enabled": true,
-								"use-instance-tags": true,
-								"tags": ""
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 645,
-						"y": 543,
-						"width": 96,
-						"height": 96,
-						"originX": 0,
-						"originY": 0,
-						"color": [
-							1,
-							1,
-							1,
-							1
-						],
-						"angle": 0,
-						"zElevation": -2
-					}
-				},
-				{
-					"type": "WallTile",
-					"properties": {
-						"initially-visible": true,
-						"origin": "top-left",
-						"wrap-horizontal": "repeat",
-						"wrap-vertical": "repeat",
-						"image-offset-x": 0,
-						"image-offset-y": 0,
-						"image-scale-x": 1,
-						"image-scale-y": 1,
-						"image-angle": 0,
-						"enable-tile-randomization": false,
-						"x-random": 1,
-						"y-random": 1,
-						"angle-random": 1,
-						"blend-margin-x": 0.1,
-						"blend-margin-y": 0.1
-					},
-					"uid": 9,
-					"sid": 770473332988396,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
-					"instanceVariables": {},
-					"behaviors": {
-						"Solid": {
-							"properties": {
-								"enabled": true,
-								"use-instance-tags": true,
-								"tags": ""
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 1286.116817934861,
-						"y": 587.4960810356848,
-						"width": 31.88318206513897,
-						"height": 194.4841744107792,
-						"originX": 0,
-						"originY": 0,
-						"color": [
-							1,
-							1,
-							1,
-							1
-						],
-						"angle": 0,
-						"zElevation": -2
-					}
-				},
-				{
-					"type": "WallTile",
-					"properties": {
-						"initially-visible": true,
-						"origin": "top-left",
-						"wrap-horizontal": "repeat",
-						"wrap-vertical": "repeat",
-						"image-offset-x": 0,
-						"image-offset-y": 0,
-						"image-scale-x": 1,
-						"image-scale-y": 1,
-						"image-angle": 0,
-						"enable-tile-randomization": false,
-						"x-random": 1,
-						"y-random": 1,
-						"angle-random": 1,
-						"blend-margin-x": 0.1,
-						"blend-margin-y": 0.1
-					},
-					"uid": 31,
-					"sid": 120513557072310,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
-					"instanceVariables": {},
-					"behaviors": {
-						"Solid": {
-							"properties": {
-								"enabled": true,
-								"use-instance-tags": true,
-								"tags": ""
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 1285.8428025643332,
-						"y": 301.85494860297365,
-						"width": 32.12348729856423,
-						"height": 191.72910964754266,
 						"originX": 0,
 						"originY": 0,
 						"color": [
@@ -478,7 +262,7 @@
 					},
 					"uid": 43,
 					"sid": 550315314159742,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
 					"instanceVariables": {},
 					"behaviors": {
 						"Solid": {
@@ -492,9 +276,9 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 956,
-						"y": 302,
-						"width": 330.9980384910193,
+						"x": 792,
+						"y": 317,
+						"width": 559.7922890193804,
 						"height": 32,
 						"originX": 0,
 						"originY": 0,
@@ -527,9 +311,9 @@
 						"blend-margin-x": 0.1,
 						"blend-margin-y": 0.1
 					},
-					"uid": 47,
-					"sid": 365255914278607,
-					"tags": "PlayerObstacle BulletObstacle ZombieObstacle",
+					"uid": 9,
+					"sid": 237369523249980,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
 					"instanceVariables": {},
 					"behaviors": {
 						"Solid": {
@@ -543,10 +327,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 499.5768901921179,
-						"y": 302,
-						"width": 30.4231098078821,
-						"height": 200.980255446464,
+						"x": 1321,
+						"y": 348,
+						"width": 30.52679200413887,
+						"height": 300.6008277551972,
 						"originX": 0,
 						"originY": 0,
 						"color": [
@@ -556,6 +340,777 @@
 							1
 						],
 						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 11,
+					"sid": 207294960822021,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1322,
+						"y": 742,
+						"width": 30.80372392090221,
+						"height": 22.84975760430361,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 8,
+					"sid": 800998944931090,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 448,
+						"y": 717,
+						"width": 30.4231098078821,
+						"height": 48.408190527006624,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 12,
+					"sid": 552778953900037,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 342,
+						"y": 349,
+						"width": 30.4231098078821,
+						"height": 201.5410904393217,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 26,
+					"sid": 880718437016286,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 342,
+						"y": 550,
+						"width": 136.32029635652006,
+						"height": 32,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 82,
+					"sid": 630415813849200,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 448,
+						"y": 581,
+						"width": 30.4231098078821,
+						"height": 38.558637768211355,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile2",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 79,
+					"sid": 738110552081764,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 738110552081764,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 969,
+						"y": 529,
+						"width": 137.1873120681391,
+						"height": 32,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile2",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 80,
+					"sid": 943503054439585,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 943503054439585,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 969,
+						"y": 560,
+						"width": 32,
+						"height": 57.583155608963125,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile2",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 81,
+					"sid": 721605105139775,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 721605105139775,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 969,
+						"y": 704,
+						"width": 32,
+						"height": 60.88488914050913,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "WallTile2",
+					"properties": {
+						"initially-visible": true,
+						"origin": "top-left",
+						"wrap-horizontal": "repeat",
+						"wrap-vertical": "repeat",
+						"image-offset-x": 0,
+						"image-offset-y": 0,
+						"image-scale-x": 1,
+						"image-scale-y": 1,
+						"image-angle": 0,
+						"enable-tile-randomization": false,
+						"x-random": 1,
+						"y-random": 1,
+						"angle-random": 1,
+						"blend-margin-x": 0.1,
+						"blend-margin-y": 0.1
+					},
+					"uid": 98,
+					"sid": 154256788136671,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 154256788136671,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1195,
+						"y": 529,
+						"width": 126.50704644620495,
+						"height": 32,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 111,
+					"sid": 951414957378082,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 951414957378082,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 702.700553145621,
+						"y": 698.9142196728206,
+						"width": 59.8737853349149,
+						"height": 49.78977938377134,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 0.192162573479705,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 112,
+					"sid": 943131539600593,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 943131539600593,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 911.9147138935783,
+						"y": 389.90732106306353,
+						"width": 67.31567351036523,
+						"height": 55.97829691914582,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 5.934119456780721,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 113,
+					"sid": 454899674792190,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 454899674792190,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1295,
+						"y": 613,
+						"width": 67.31567351036523,
+						"height": 55.97829691914582,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 0.4837241499754352,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 114,
+					"sid": 409547154595950,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 409547154595950,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 453,
+						"y": 389,
+						"width": 67.31567351036523,
+						"height": 55.97829691914582,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 0.4837241499754352,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 115,
+					"sid": 909930103711796,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 909930103711796,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 496,
+						"y": 511,
+						"width": 67.31567351036523,
+						"height": 55.97829691914582,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 6.103103646346979,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 116,
+					"sid": 119948540070419,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 119948540070419,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1237,
+						"y": 411,
+						"width": 113.54423844429398,
+						"height": 94.420998285255,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 6.234188316421494,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 117,
+					"sid": 202654835972971,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 202654835972971,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 824,
+						"y": 546,
+						"width": 93.16615642638008,
+						"height": 61.12207770160956,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 0.49675018404538296,
+						"zElevation": -2
+					}
+				},
+				{
+					"type": "Blood",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 118,
+					"sid": 610741347603654,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 610741347603654,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1018,
+						"y": 720,
+						"width": 59.8737853349149,
+						"height": 49.78977938377133,
+						"originX": 0.49473684210526314,
+						"originY": 0.4810126582278481,
+						"color": [
+							0.6705882352941176,
+							0.6705882352941176,
+							0.6705882352941176,
+							0.75
+						],
+						"angle": 4.694079145740366,
 						"zElevation": -2
 					}
 				},
@@ -593,8 +1148,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1021.1117658774895,
-						"y": -523.8068139863442,
+						"x": 1021,
+						"y": -754,
 						"width": 25.64508148320093,
 						"height": 25.64508148320093,
 						"originX": 0,
@@ -630,8 +1185,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1079.1158690588302,
-						"y": -518.9924683697828,
+						"x": 1079,
+						"y": -749,
 						"width": 8,
 						"height": 8,
 						"originX": 0.5,
@@ -665,8 +1220,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 916,
-						"y": 600,
+						"x": 752,
+						"y": 615,
 						"width": 50,
 						"height": 50,
 						"originX": 0.5,
@@ -709,8 +1264,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 681,
-						"y": 533,
+						"x": 517,
+						"y": 548,
 						"width": 59.75433820660868,
 						"height": 63.70127970252537,
 						"originX": 0.5,
@@ -742,8 +1297,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1369,
-						"y": 573,
+						"x": 1522,
+						"y": 734,
 						"width": 32,
 						"height": 32,
 						"originX": 0.5,
@@ -752,7 +1307,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -775,8 +1330,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 864,
-						"y": 244,
+						"x": 698,
+						"y": 128,
 						"width": 32,
 						"height": 32,
 						"originX": 0.5,
@@ -785,7 +1340,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -824,8 +1379,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1070.306258338711,
-						"y": -104.51730352279243,
+						"x": 1070,
+						"y": -335,
 						"width": 50,
 						"height": 50,
 						"originX": 0.28515625,
@@ -857,8 +1412,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1368,
-						"y": 513,
+						"x": 1521,
+						"y": 674,
 						"width": 41,
 						"height": 41,
 						"originX": 0.5,
@@ -867,56 +1422,7 @@
 							1,
 							1,
 							1,
-							0.2
-						],
-						"angle": 0,
-						"zElevation": 0
-					}
-				},
-				{
-					"type": "Boss",
-					"properties": {
-						"initially-visible": true,
-						"initial-animation": "Animation 1",
-						"initial-frame": 0,
-						"enable-collisions": true,
-						"live-preview": false
-					},
-					"uid": 32,
-					"sid": 469931814747900,
-					"tags": "",
-					"instanceVariables": {},
-					"behaviors": {
-						"Pathfinding": {
-							"properties": {
-								"cell-size": 16,
-								"cell-border": -1,
-								"obstacles": "solids",
-								"max-speed": 200,
-								"acceleration": 10000,
-								"deceleration": 10000,
-								"rotate-speed": 10000,
-								"rotate-object": true,
-								"diagonals": true,
-								"direct-movement": "to-destination",
-								"enabled": true
-							}
-						}
-					},
-					"showing": true,
-					"locked": false,
-					"world": {
-						"x": 1080.3199718080189,
-						"y": -159.51730352279242,
-						"width": 40,
-						"height": 40,
-						"originX": 0.5,
-						"originY": 0.5,
-						"color": [
-							1,
-							1,
-							1,
-							1
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -939,8 +1445,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1429,
-						"y": 542,
+						"x": 1582,
+						"y": 703,
 						"width": 35.31288716601915,
 						"height": 35.31288716601915,
 						"originX": 0.5,
@@ -949,7 +1455,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -972,10 +1478,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1302.2344471411761,
-						"y": 539.6969545755505,
-						"width": 32.704439274438144,
-						"height": 95.42207942550243,
+						"x": 1336,
+						"y": 695,
+						"width": 29.87068498153856,
+						"height": 110.06601081886464,
 						"originX": 0.5,
 						"originY": 0.5,
 						"color": [
@@ -1005,10 +1511,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 903.2316624115626,
-						"y": 318.09916807311816,
-						"width": 106.7070681784298,
-						"height": 33.48925516810783,
+						"x": 738.5159204289616,
+						"y": 334,
+						"width": 116.3887925576524,
+						"height": 31.4038327992252,
 						"originX": 0.5,
 						"originY": 0.5,
 						"color": [
@@ -1038,8 +1544,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 930,
-						"y": 245,
+						"x": 764,
+						"y": 129,
 						"width": 41,
 						"height": 41,
 						"originX": 0.5,
@@ -1048,7 +1554,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -1071,8 +1577,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 900,
-						"y": 188,
+						"x": 734,
+						"y": 72,
 						"width": 35.31288716601915,
 						"height": 35.31288716601915,
 						"originX": 0.5,
@@ -1081,7 +1587,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -1104,10 +1610,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 515.1280053553969,
-						"y": 551.0600012745011,
-						"width": 31.952412754845867,
-						"height": 97.30207687650011,
+						"x": 464.25295457921914,
+						"y": 672.3710061408415,
+						"width": 29.870897308676504,
+						"height": 114.2452008988779,
 						"originX": 0.5,
 						"originY": 0.5,
 						"color": [
@@ -1137,8 +1643,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 455.2423044641015,
-						"y": 528.5478406006657,
+						"x": 242,
+						"y": 668,
 						"width": 32,
 						"height": 32,
 						"originX": 0.5,
@@ -1147,7 +1653,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -1170,8 +1676,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 455.00216601533265,
-						"y": 577.5607959915405,
+						"x": 242,
+						"y": 717,
 						"width": 41,
 						"height": 41,
 						"originX": 0.5,
@@ -1180,7 +1686,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -1203,8 +1709,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 404.5521726313311,
-						"y": 547.2347641115582,
+						"x": 192,
+						"y": 687,
 						"width": 35.31288716601915,
 						"height": 35.31288716601915,
 						"originX": 0.5,
@@ -1213,7 +1719,7 @@
 							1,
 							1,
 							1,
-							0.2
+							0.01
 						],
 						"angle": 0,
 						"zElevation": 0
@@ -1256,8 +1762,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1071.8585860593653,
-						"y": -53.55933508749381,
+						"x": 1072,
+						"y": -284,
 						"width": 50,
 						"height": 50,
 						"originX": 0.296875,
@@ -1309,8 +1815,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 993.6977314016863,
-						"y": -451.62117549429945,
+						"x": 994,
+						"y": -682,
 						"width": 64.27543951382279,
 						"height": 30.3615182761082,
 						"originX": 0.5,
@@ -1323,6 +1829,976 @@
 						],
 						"angle": 0,
 						"zElevation": 0
+					}
+				},
+				{
+					"type": "Boss",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 75,
+					"sid": 556953178796928,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {
+						"Pathfinding": {
+							"properties": {
+								"cell-size": 16,
+								"cell-border": -1,
+								"obstacles": "solids",
+								"max-speed": 200,
+								"acceleration": 10000,
+								"deceleration": 10000,
+								"rotate-speed": 10000,
+								"rotate-object": true,
+								"diagonals": true,
+								"direct-movement": "to-destination",
+								"enabled": true
+							}
+						}
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1082,
+						"y": -403,
+						"width": 65,
+						"height": 65,
+						"originX": 0.5263157894736842,
+						"originY": 0.4630071599045346,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "BossChargeLine",
+					"properties": {
+						"initially-visible": false,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 76,
+					"sid": 757463042946092,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 757463042946092,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1099.80937270519,
+						"y": -400.91003493869226,
+						"width": 80,
+						"height": 40,
+						"originX": 0,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							0.25
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Bin",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 47,
+					"sid": 645013997916972,
+					"tags": "PlayerObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 645013997916972,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 821,
+						"y": 364,
+						"width": 36.67094696141829,
+						"height": 36.67094696141829,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 6.022028799243814,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Bin",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 83,
+					"sid": 170236151593276,
+					"tags": "PlayerObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 170236151593276,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 505,
+						"y": 747,
+						"width": 34.88862061892961,
+						"height": 34.88862061892961,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.13636102245761705,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Shelf",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 84,
+					"sid": 504634778324710,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 504634778324710,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 786,
+						"y": 675,
+						"width": 189.9824644558741,
+						"height": 60.61697309487033,
+						"originX": 0.5038910505836576,
+						"originY": 0.5365853658536586,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Shelf",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 85,
+					"sid": 992006934605363,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 992006934605363,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 786,
+						"y": 525,
+						"width": 189.9824644558741,
+						"height": 60.61697309487033,
+						"originX": 0.5038910505836576,
+						"originY": 0.5365853658536586,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Box",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 86,
+					"sid": 459657102050098,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 459657102050098,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1026,
+						"y": 584,
+						"width": 34.573943437607376,
+						"height": 33.882464568855234,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 5.841095183792339,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Box",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 87,
+					"sid": 925070935558059,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 925070935558059,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1069,
+						"y": 590,
+						"width": 34.573943437607376,
+						"height": 33.882464568855234,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.22712081057665934,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Box",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 88,
+					"sid": 357543413031253,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 357543413031253,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1028,
+						"y": 732,
+						"width": 41.25552936212195,
+						"height": 40.43041877487952,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.07366584133978726,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Box",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 89,
+					"sid": 324134282616617,
+					"tags": "PlayerObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 324134282616617,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1290,
+						"y": 741,
+						"width": 36.70281637456547,
+						"height": 35.96876004707418,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.254531357408723,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Cart",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 90,
+					"sid": 549946239906130,
+					"tags": "PlayerObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 549946239906130,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 573,
+						"y": 723,
+						"width": 66.94966143342752,
+						"height": 45.15209724579996,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.35792835444341076,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "CashRegister",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 91,
+					"sid": 213522272129332,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 213522272129332,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 484,
+						"y": 452,
+						"width": 54.39502402948358,
+						"height": 125.80592737075435,
+						"originX": 0.5128205128205128,
+						"originY": 0.5011086474501109,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Shelf",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 92,
+					"sid": 214260519509938,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 214260519509938,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 407,
+						"y": 448,
+						"width": 183.00096886040603,
+						"height": 58.38941418892332,
+						"originX": 0.5038910505836576,
+						"originY": 0.5365853658536586,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 1.5707963267948966,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Freezer",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 93,
+					"sid": 543554800724739,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 543554800724739,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 996,
+						"y": 379,
+						"width": 135.6478016156509,
+						"height": 56.306634632911695,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Freezer",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 94,
+					"sid": 488082215895193,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 488082215895193,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1159,
+						"y": 379,
+						"width": 135.6478016156509,
+						"height": 56.306634632911695,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Cart",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 95,
+					"sid": 705785067758919,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 705785067758919,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 881,
+						"y": 386,
+						"width": 66.94966143342752,
+						"height": 45.15209724579996,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 5.800580131637976,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Box",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 96,
+					"sid": 450913956738821,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 450913956738821,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1295,
+						"y": 502,
+						"width": 34.573943437607376,
+						"height": 33.882464568855234,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 6.042893110813534,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Box",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 97,
+					"sid": 663084787185773,
+					"tags": "PlayerObstacle BulletObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 663084787185773,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1285,
+						"y": 453,
+						"width": 53.09619461662255,
+						"height": 52.03427072429011,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.6923766337569628,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Poddon",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 100,
+					"sid": 808945166535072,
+					"tags": "PlayerObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 808945166535072,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1282.7028944746517,
+						"y": 591.2411521950394,
+						"width": 48.634853221261295,
+						"height": 45.612348218810034,
+						"originX": 0.519774011299435,
+						"originY": 0.4939759036144578,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.46768656904105976,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "Poddon",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 109,
+					"sid": 600905964141265,
+					"tags": "PlayerObstacle ZombieObstacle BossObstacle",
+					"instanceVariables": {},
+					"behaviors": {
+						"Solid": {
+							"properties": {
+								"enabled": true,
+								"use-instance-tags": true,
+								"tags": ""
+							}
+						}
+					},
+					"instanceFolderItem": {
+						"sid": 600905964141265,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1077.3550827417894,
+						"y": 736.187222306892,
+						"width": 45.94099376797127,
+						"height": 43.085903759792274,
+						"originX": 0.519774011299435,
+						"originY": 0.4939759036144578,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 6.090637116029078,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "BarricadePlank",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 110,
+					"sid": 809992719170660,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 809992719170660,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 802.1903111641914,
+						"y": -757.5236402492172,
+						"width": 35.121568829324005,
+						"height": 35.121568829324005,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "BossCleaver",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 60,
+					"sid": 372421635454976,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 372421635454976,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1099.4536021058084,
+						"y": -427.07214927098556,
+						"width": 45,
+						"height": 45,
+						"originX": 0.85,
+						"originY": 0.44999999999999996,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.4803658496738378,
+						"zElevation": 1
 					}
 				},
 				{
@@ -1342,8 +2818,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 995.6020991573797,
-						"y": -428.7841408341513,
+						"x": 997,
+						"y": -658,
 						"width": 100,
 						"height": 10,
 						"originX": 0.5,
@@ -1378,8 +2854,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 585.7090972488544,
-						"y": -262.2776640991546,
+						"x": 586,
+						"y": -492,
 						"width": 54,
 						"height": 48,
 						"originX": 0.2734375,
@@ -1414,8 +2890,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 585.0500090026553,
-						"y": -205.0309789011962,
+						"x": 585,
+						"y": -435,
 						"width": 54,
 						"height": 48,
 						"originX": 0.2734375,
@@ -1447,8 +2923,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 996.2530164480766,
-						"y": -415.17959118875194,
+						"x": 996,
+						"y": -645,
 						"width": 100,
 						"height": 10,
 						"originX": 0.5,
@@ -1480,8 +2956,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 622.6125197127889,
-						"y": -206.57213504309814,
+						"x": 623,
+						"y": -437,
 						"width": 20,
 						"height": 10,
 						"originX": 0.5,
@@ -1513,8 +2989,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 906.1783181336225,
-						"y": -422.23381386799315,
+						"x": 906,
+						"y": -652,
 						"width": 51.2,
 						"height": 51.2,
 						"originX": 0.5,
@@ -2179,6 +3655,80 @@
 			"subLayers": [],
 			"instances": [
 				{
+					"type": "LowHpVignette",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 74,
+					"sid": 223199570984634,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 223199570984634,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 427.1323928187692,
+						"y": 238.49095705885773,
+						"width": 856.2766879697037,
+						"height": 482.11098649788624,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							0.5607843137254902,
+							0.5607843137254902,
+							0.5607843137254902,
+							1
+						],
+						"angle": 0,
+						"zElevation": -3
+					}
+				},
+				{
+					"type": "BossHpBg",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 77,
+					"sid": 945583683891735,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 945583683891735,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 410,
+						"y": 472.5,
+						"width": 200,
+						"height": 15,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": -0.5
+					}
+				},
+				{
 					"type": "HudHpText",
 					"properties": {
 						"text": "HP: N/A",
@@ -2189,9 +3739,9 @@
 						"bold": true,
 						"italic": false,
 						"color": [
-							1,
-							0.7607843137254902,
-							0.7607843137254902,
+							0.9176470588235294,
+							0.3137254901960784,
+							0.2823529411764706,
 							1
 						],
 						"horizontal-alignment": "left",
@@ -2211,8 +3761,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 6,
-						"y": 5,
+						"x": 60,
+						"y": 16.626680157465643,
 						"width": 200,
 						"height": 30,
 						"originX": 0,
@@ -2336,12 +3886,12 @@
 						"bold": true,
 						"italic": false,
 						"color": [
-							1,
-							1,
-							1,
+							0.803921568627451,
+							0.8,
+							0.8,
 							1
 						],
-						"horizontal-alignment": "center",
+						"horizontal-alignment": "left",
 						"vertical-alignment": "center",
 						"wrapping": "word",
 						"text-direction": "ltr",
@@ -2358,8 +3908,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 348,
-						"y": 3,
+						"x": 380.00194218310793,
+						"y": 12.302937015580767,
 						"width": 155,
 						"height": 30,
 						"originX": 0,
@@ -2385,9 +3935,9 @@
 						"bold": false,
 						"italic": false,
 						"color": [
-							1,
-							1,
-							1,
+							0.7607843137254902,
+							0.7607843137254902,
+							0.7607843137254902,
 							1
 						],
 						"horizontal-alignment": "center",
@@ -2407,8 +3957,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 328,
-						"y": 37,
+						"x": 303,
+						"y": 49,
 						"width": 200,
 						"height": 30,
 						"originX": 0,
@@ -2434,9 +3984,9 @@
 						"bold": true,
 						"italic": false,
 						"color": [
-							0.8,
-							0.8,
-							0.8,
+							0.7450980392156863,
+							0.7568627450980392,
+							0.10196078431372549,
 							1
 						],
 						"horizontal-alignment": "left",
@@ -2456,8 +4006,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 7,
-						"y": 40,
+						"x": 60,
+						"y": 75.57900188892692,
 						"width": 200,
 						"height": 30,
 						"originX": 0,
@@ -2497,6 +4047,240 @@
 						"y": -207.3033905029297,
 						"width": 24,
 						"height": 24,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "HeartIcon",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 71,
+					"sid": 962181730152988,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 962181730152988,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 32.58041009331862,
+						"y": 30.68715604166725,
+						"width": 50,
+						"height": 50,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "ClockIcon",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 70,
+					"sid": 850884079037211,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 850884079037211,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 353.91839003950207,
+						"y": 24.9125796418334,
+						"width": 55,
+						"height": 55,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "BulletIcon",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 72,
+					"sid": 999296044788823,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 999296044788823,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 32.39978565624382,
+						"y": 89.92163351384639,
+						"width": 30.08635663538039,
+						"height": 60.17271327076078,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0.30348188391118014,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "ExclamationIcon",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 73,
+					"sid": 174072408609537,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 174072408609537,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 725,
+						"y": -215,
+						"width": 22,
+						"height": 44,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							0.9294117647058824,
+							0.20784313725490197,
+							0.20784313725490197,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "BossHpBar",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 32,
+					"sid": 283508569054143,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"instanceFolderItem": {
+						"sid": 283508569054143,
+						"expanded": true
+					},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 410,
+						"y": 472.5,
+						"width": 200,
+						"height": 15,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"angle": 0,
+						"zElevation": 0
+					}
+				},
+				{
+					"type": "BossNameText",
+					"properties": {
+						"text": "Мясник",
+						"enable-bbcode": true,
+						"font": "Rubik",
+						"size": 13,
+						"line-height": 0,
+						"bold": true,
+						"italic": false,
+						"color": [
+							0.8,
+							0.8,
+							0.8,
+							1
+						],
+						"horizontal-alignment": "center",
+						"vertical-alignment": "top",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "center",
+						"read-aloud": false
+					},
+					"uid": 78,
+					"sid": 922787369226181,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 410.3194884006767,
+						"y": 449.4373210492786,
+						"width": 200,
+						"height": 30,
 						"originX": 0.5,
 						"originY": 0.5,
 						"color": [

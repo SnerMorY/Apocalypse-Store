@@ -1,5 +1,6 @@
 import { Config } from "../Core/Config.ts";
 import { GameState } from "../Core/GameState.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 
 const PARALLAX_OFFSET_X = 28; // Максимальный сдвиг камеры по X (в пикселях)
 const PARALLAX_OFFSET_Y = 18; // Максимальный сдвиг камеры по Y (в пикселях)
@@ -16,18 +17,19 @@ function lerp(start: number, end: number, t: number): number {
 export class MenuUi {
 	private runtime: IRuntime;
 	private gameState: GameState;
+	private audio: AudioSystem;
 	private pulseTime: number = 0;
 
 	private baseScrollX: number | null = null;
 	private baseScrollY: number | null = null;
 	private pendingStart: boolean = false;
 	private menuVisibleTime: number = 0;
-	private static readonly START_DELAY = 0.5; // Секунд, пока меню «не готово» к старту
+	private static readonly START_DELAY = 0;
 
-	constructor(runtime: IRuntime, gameState: GameState) {
+	constructor(runtime: IRuntime, gameState: GameState, audio: AudioSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
-
+		this.audio = audio;
 		this.bindInput();
 	}
 
@@ -48,6 +50,7 @@ export class MenuUi {
 		if (this.runtime.layout.name !== Config.Layouts.Menu) return;
 		if (this.menuVisibleTime < MenuUi.START_DELAY) return;
 
+		this.audio.playUiClick();
 		this.pendingStart = true;
 	}
 

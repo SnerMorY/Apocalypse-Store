@@ -3,6 +3,7 @@ import { GameState } from "../Core/GameState.ts";
 import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.ts";
 import { PlayerSystem } from "./Player.ts";
 import { BarricadesSystem } from "./Barricades.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 
 export type ZombieTypeId = keyof typeof Config.Zombies;
 export type ZombieTargetType = (typeof Config.Zombies)[ZombieTypeId]["targetType"];
@@ -95,6 +96,7 @@ export class ZombieSystem {
 	private gameState: GameState;
 	private playerSystem: PlayerSystem;
 	private barricadesSystem: BarricadesSystem;
+	private audio: AudioSystem;
 
 	private zombies: Map<IWorldInstance, ZombieEntity> = new Map();
 	private obstacleMapRegenerated: boolean = false;
@@ -111,12 +113,14 @@ export class ZombieSystem {
 		runtime: IRuntime,
 		gameState: GameState,
 		playerSystem: PlayerSystem,
-		barricadesSystem: BarricadesSystem
+		barricadesSystem: BarricadesSystem,
+		audio: AudioSystem
 	) {
 		this.runtime = runtime;
 		this.gameState = gameState;
 		this.playerSystem = playerSystem;
 		this.barricadesSystem = barricadesSystem;
+		this.audio = audio;
 	}
 
 	public setOnZombieKilled(callback: (type: ZombieTypeId) => void): void {
@@ -253,6 +257,7 @@ export class ZombieSystem {
 		);
 
 		this.spawnBlood(instance.x, instance.y, hitAngle);
+		this.audio.playZombieHit();
 
 		if (entity.hp <= 0) {
 			this.killZombie(entity);
@@ -266,6 +271,10 @@ export class ZombieSystem {
 
 		if (!this.gameState.is("WAVE_COMBAT", "WAVE_DRAFT", "WAVE_PREP")) return;
 		if (this.zombies.size === 0) return;
+
+		if (Math.random() < 0.005) {
+			this.audio.playZombieGrowl(false);
+		}
 
 		const obstacles = getObstaclesByTag(this.runtime, Config.CollisionTags.Zombie);
 		const intactBarricades = this.barricadesSystem.getIntactBarricades();

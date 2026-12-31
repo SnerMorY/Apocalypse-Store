@@ -1,5 +1,6 @@
 import { Config } from "../Core/Config.ts";
 import { GameState, GameStateId } from "../Core/GameState.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 
 // Состояния, из которых вообще можно поставить игру на паузу
 const PAUSABLE_STATES: GameStateId[] = ["WAVE_COMBAT", "WAVE_PREP", "WAVE_DRAFT"];
@@ -40,6 +41,7 @@ function lerp(start: number, end: number, t: number): number {
 export class PauseUi {
 	private runtime: IRuntime;
 	private gameState: GameState;
+	private audio: AudioSystem;
 
 	private layerOpacity: number = 0;
 	private initialized: boolean = false;
@@ -50,9 +52,10 @@ export class PauseUi {
 	private restartItem: PauseItemSlot | null = null;
 	private menuItem: PauseItemSlot | null = null;
 
-	constructor(runtime: IRuntime, gameState: GameState) {
+	constructor(runtime: IRuntime, gameState: GameState, audio: AudioSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
+		this.audio = audio;
 		this.bindInput();
 	}
 
@@ -108,6 +111,9 @@ export class PauseUi {
 		const hoverFactor = 1 - Math.exp(-ITEM_HOVER_SPEED * Math.max(realDt, 0));
 		for (const item of this.activeItems()) {
 			const hovered = isPaused && this.isPointerOver(item);
+			if (hovered && !item.isHovered) {
+				this.audio.playUiHover();
+			}
 			item.isHovered = hovered;
 			item.currentScale = lerp(item.currentScale, hovered ? ITEM_HOVER_SCALE : 1, hoverFactor);
 			item.instance.colorRgb = hovered ? ITEM_HOVER_COLOR : ITEM_BASE_COLOR;
@@ -190,10 +196,13 @@ export class PauseUi {
 			this.ensureInitialized();
 
 			if (this.menuItem && this.isPointerOver(this.menuItem)) {
+				this.audio.playUiClick();
 				this.goToMainMenu();
 			} else if (this.restartItem && this.isPointerOver(this.restartItem)) {
+				this.audio.playUiClick();
 				this.restartGame();
 			} else if (this.resumeItem && this.isPointerOver(this.resumeItem)) {
+				this.audio.playUiClick();
 				this.resume();
 			}
 		});

@@ -1,4 +1,5 @@
 import { Config } from "../Core/Config.ts";
+import { AudioSystem } from "../Core/AudioSystem.ts";
 import { GameState } from "../Core/GameState.ts";
 import { getObstaclesByTag, resolveSoftCollisions } from "../Core/Collision.ts";
 
@@ -24,6 +25,7 @@ function lerp(start: number, end: number, t: number): number {
 export class PlayerSystem {
 	private runtime: IRuntime;
 	private gameState: GameState;
+	private audio: AudioSystem;
 
 	// Статы
 	private speed: number = Config.PlayerSpeed;
@@ -62,9 +64,10 @@ export class PlayerSystem {
 	private shakeDuration: number = 0;
 	private shakeMagnitude: number = 0;
 
-	constructor(runtime: IRuntime, gameState: GameState) {
+	constructor(runtime: IRuntime, gameState: GameState, audio: AudioSystem) {
 		this.runtime = runtime;
 		this.gameState = gameState;
+		this.audio = audio;
 	}
 
 	/** Сброс статов, скорости, тряски и позиции камеры при старте (INIT) */
@@ -152,6 +155,7 @@ export class PlayerSystem {
 			Config.CameraShake.PlayerHit.magnitude,
 			Config.CameraShake.PlayerHit.duration
 		);
+		this.audio.playPlayerHit();
 
 		if (this.hp <= 0) {
 			this.gameState.set("GAME_OVER");
@@ -301,6 +305,8 @@ export class PlayerSystem {
 		this.dashCooldownTimer = Config.Dash.Cooldown;
 		this.velX = this.dashDirX * Config.Dash.Speed;
 		this.velY = this.dashDirY * Config.Dash.Speed;
+
+		this.audio.playDash();
 	}
 
 	/** Динамичное движение с плавным разгоном/торможением и мягкими коллизиями по тегу */

@@ -9,6 +9,10 @@ const FADABLE_HUD_OBJECTS = [
 	"HudWaveText",
 	"HudZombiesText",
 	"HudTimerText",
+	"HeartIcon",
+	"BulletIcon",
+	"ClockIcon",
+	"ExclamationIcon",
 ] as const;
 
 const HUD_FADE_SPEED = 10;
@@ -35,6 +39,8 @@ export class HudUi {
 	private lastTimerText: string = "";
 	private lastStatusText: string = "";
 	private fadableOpacity: number = 1;
+	private lowHpPulseTime: number = 0;
+	private lowHpCurrentOpacity: number = 0;
 	private warnedMissing: Set<string> = new Set();
 
 	constructor(
@@ -72,6 +78,7 @@ export class HudUi {
 		this.syncTimer();
 		this.syncStatusBanner();
 		this.updateDraftFade(realDt);
+		this.updateLowHpVignette(this.player.getHp(), realDt);
 	}
 
 	private getWorldObject(name: string): IWorldInstance | null {
@@ -105,6 +112,51 @@ export class HudUi {
 		}
 
 		this.applyFadableOpacity(this.fadableOpacity);
+	}
+
+	private updateLowHpVignette(hp: number, dt: number): void {
+		const cls = (this.runtime.objects as unknown as Record<string, {
+			getFirstInstance?: () => IWorldInstance | null;
+		}>)["LowHpVignette"];
+		const vignette = cls?.getFirstInstance?.();
+		if (!vignette) return;
+
+		const warnThreshold = 3;
+		const isInCombat = this.gameState.is("WAVE_COMBAT", "WAVE_PREP");
+		const isLowHp = isInCombat && hp > 0 && hp <= warnThreshold;
+
+		let targetOpacity = 0;
+
+		if (isLowHp) {
+			const severity =
+				hp === 3 ? 0.25 :
+				hp === 2 ? 0.60 :
+				1.0;
+
+			const pulseSpeed = 2.0 + severity * 1.6;
+			this.lowHpPulseTime += dt * pulseSpeed;
+
+			const beat = Math.pow(Math.abs(Math.sin(this.lowHpPulseTime)), 6);
+			const baseOpacity = 0.04 + severity * 0.14;
+			const pulseAmp = 0.06 + severity * 0.26;
+
+			targetOpacity = baseOpacity + beat * pulseAmp;
+		} else {
+			this.lowHpPulseTime = 0;
+			targetOpacity = 0;
+		}
+
+		const smoothSpeed = isLowHp ? 10 : 6;
+		const factor = 1 - Math.exp(-smoothSpeed * dt);
+		this.lowHpCurrentOpacity += (targetOpacity - this.lowHpCurrentOpacity) * factor;
+
+		if (this.lowHpCurrentOpacity < 0.01) {
+			vignette.isVisible = false;
+			vignette.opacity = 0;
+		} else {
+			vignette.isVisible = true;
+			vignette.opacity = this.lowHpCurrentOpacity;
+		}
 	}
 
 	private applyFadableOpacity(opacity: number): void {
@@ -159,6 +211,9 @@ export class HudUi {
 
 		const zombiesText = this.getTextObject("HudZombiesText");
 		if (!zombiesText) return;
+
+		const showZombieCount = !this.waves.isBossWave();
+		zombiesText.isVisible = showZombieCount;
 
 		this.lastZombies = alive;
 		zombiesText.text = `Зомби: ${alive}`;

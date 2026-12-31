@@ -1,0 +1,56 @@
+{
+	"name": "Box",
+	"plugin-id": "Sprite",
+	"sid": 713779925943158,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 100,
+						"height": 98,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 7049147,
+						"collisionPoly": {
+							"points": [
+								0.441875,
+								0.012755102040816327,
+								0.960625,
+								0.07525510204081633,
+								0.94875,
+								0.9744897959183674,
+								0.3375,
+								0.9866071428571429,
+								0.033125,
+								0.9375,
+								0.071875,
+								0.03443877551020408
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 988502592705186,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}

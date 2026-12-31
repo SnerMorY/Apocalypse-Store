@@ -1,0 +1,23 @@
+{
+	"name": "SpriteObstacle",
+	"plugin-id": "Sprite",
+	"sid": 943428957706446,
+	"instanceVariables": [],
+	"behaviorTypes": [
+		{
+			"behaviorId": "solid",
+			"name": "Solid",
+			"sid": 979034732268121
+		}
+	],
+	"effectTypes": [],
+	"members": [
+		"Bin",
+		"Shelf",
+		"Box",
+		"Cart",
+		"CashRegister",
+		"Freezer",
+		"Poddon"
+	]
+}

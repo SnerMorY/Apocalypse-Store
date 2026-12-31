@@ -1,5 +1,5 @@
 {
-	"name": "Obstacle",
+	"name": "TileObstacle",
 	"plugin-id": "TiledBg",
 	"sid": 690858430396283,
 	"instanceVariables": [],
@@ -12,6 +12,7 @@
 	],
 	"effectTypes": [],
 	"members": [
-		"WallTile"
+		"WallTile",
+		"WallTile2"
 	]
 }

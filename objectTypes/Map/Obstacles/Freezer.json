@@ -1,0 +1,52 @@
+{
+	"name": "Freezer",
+	"plugin-id": "Sprite",
+	"sid": 689717267784160,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [],
+	"behaviorTypes": [],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 212,
+						"height": 88,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 4545371,
+						"collisionPoly": {
+							"points": [
+								0.983704974271012,
+								0.051652892561983486,
+								0.9223842195540308,
+								0.9865702479338843,
+								0.015008576329331055,
+								0.9452479338842976,
+								0.05188679245283019,
+								0.018595041322314054
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 981085863998128,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}
